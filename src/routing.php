@@ -1,7 +1,6 @@
 <?php
-    $routing = [
-        '/' => 'index',
-        '/products' => 'products',
-        '/edit' => 'edit',
-        //...
-];
+$routing = [
+    '/'=>'index',
+    '/upload'=>'upload',
+]
+?>

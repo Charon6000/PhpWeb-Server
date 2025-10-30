@@ -6,16 +6,6 @@
     <title>Upload Photo</title>
 </head>
 <body>
-    <?php
-$upload_dir = '/var/www/dev/src/web/images/';
-$file = $_FILES['zdjecie'];
-$file_name = basename($file['name']);
-$target = $upload_dir . $file_name;
-$tmp_path = $file['tmp_name'];
-if(move_uploaded_file($tmp_path, $target)){
-echo "Upload przebiegł pomyślnie!\n";
-}
-?>
     <form method="post" 
         enctype="multipart/form-data" 
         action="">
