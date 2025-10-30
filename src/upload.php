@@ -1,4 +1,5 @@
 <?php
+//pobranie koniecznych funkcji z logiki biznesowej
 require_once 'business.php';
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -20,13 +21,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     //zapisanie pliku do folderu images jeśli spełnia warunki
     if(count($errors) === 0)
     {
-        echo upload_photo('images', $file);
+        echo upload_photo($file);
+        echo upload_photo_miniature($file);
     }
 
     //feedback dla użytkownika
     echo implode('<br>',$errors);
 }
-
-//zrobienie fcji i wrzucenie ich do business.php
 
 include 'views/upload_view.php';

@@ -1,7 +1,7 @@
 <?php
-function upload_photo($type,$file)
+function upload_photo($file)
 {
-    $upload_dir = '/var/www/dev/src/web/' . $type . '/';
+    $upload_dir = '/var/www/dev/src/web/images/';
     $file_name = basename($file['name']);
     $target = $upload_dir . $file_name;
     $tmp_path = $file['tmp_name'];
@@ -9,6 +9,41 @@ function upload_photo($type,$file)
         return "Upload przebiegł pomyślnie!<br>";
     else
         return "Nie udało się zapisać pliku!<br>";
+}
+
+function upload_photo_miniature($file)
+{
+    $upload_dir = '/var/www/dev/src/web/miniatures/'. basename($file['name']);
+    $source_path = '/var/www/dev/src/web/images/' . basename($file['name']);
+    
+    //pobieram rozmiar oryginału
+    list($width, $height) = getimagesize($source_path);
+
+    //puste zdj które potem nadpiszę
+    $thumb = imagecreatetruecolor(200, 125);
+
+    //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime_type = finfo_file($finfo, $source_path);
+    switch ($mime_type) {
+        case 'image/jpeg':
+            $source = imagecreatefromjpeg($source_path);
+            break;
+        case 'image/png':
+            $source = imagecreatefrompng($source_path);
+            break;
+        default:
+            return;
+    }
+
+    //nadpisanie $thumb przez przeskalowany $source
+    imagecopyresampled($thumb, $source, 0, 0, 0, 0, 200, 125, $width, $height);
+
+    //zapisanie zdj fcją z php gd
+    if (imagejpeg($thumb, $upload_dir, 100))
+        return "Upload miniatury przebiegł pomyślnie!<br>";
+    else 
+        return "Nie udało się zapisać miniatury!<br>";
 }
 
 function check_format($errors, $file)
