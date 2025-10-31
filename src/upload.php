@@ -6,7 +6,9 @@ require_once 'business.php';
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
-    $file = $_FILES['zdjecie'];
+    if(isset($_FILES['zdjecie']))
+        $file = $_FILES['zdjecie'];
+    else return;
 
     //zmienna przechowująca błędy
     $errors = array();

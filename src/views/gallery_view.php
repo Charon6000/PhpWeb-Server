@@ -9,8 +9,8 @@
     <form method="get" 
         enctype="multipart/form-data" 
         action="">
-        <input type="button" value="<" name="prev"/>
-        <input type="button" value=">" name="next"/>
+        <input type="submit" value="<" name="next"/>
+        <input type="submit" value=">" name="next"/>
         Ile zdjęć Pan sobie życzy?
         <input type="number" name="rozmiar"/>
         <input type="submit" value="Zatwierdź"/>
