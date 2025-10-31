@@ -1,4 +1,6 @@
 <?php
+include 'views/upload_view.php';
+
 //pobranie koniecznych funkcji z logiki biznesowej
 require_once 'business.php';
 
@@ -28,5 +30,3 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     //feedback dla użytkownika
     echo implode('<br>',$errors);
 }
-
-include 'views/upload_view.php';

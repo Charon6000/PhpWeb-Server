@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miniatures gallery</title>
+</head>
+<body>
+    <form method="get" 
+        enctype="multipart/form-data" 
+        action="">
+        <input type="button" value="<" name="prev"/>
+        <input type="button" value=">" name="next"/>
+        Ile zdjęć Pan sobie życzy?
+        <input type="number" name="rozmiar"/>
+        <input type="submit" value="Zatwierdź"/>
+    </form>
+</body>
+</html>
