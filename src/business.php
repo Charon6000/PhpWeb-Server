@@ -60,3 +60,33 @@ function check_format($errors, $file)
         array_push($errors, "Nie można odczytać pliku, możliwe, że nazwa jest za długa.");
     return $errors;
 }
+
+function load_images($dir, $miniatures, $errors)
+{
+    if(is_dir($dir))
+    {
+        if($dh = opendir($dir))
+        {
+            while (($file = readdir($dh)) != false)
+            {
+                if(is_file($dir . $file))
+                    array_push($miniatures, $file);
+            }
+        }
+        else
+            array_push($errors, "Nie można otworzyć folderu");
+    }
+    else
+        array_push($errors, "Nie znaleziono folderu: " . $dir);
+    return [$miniatures, $errors];
+}
+
+function draw_gallery($rozmiar, $strona, $miniatures)
+{
+    echo "<table><tr>";
+    for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
+    {
+        echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a></th>";
+    }
+    echo "</tr></table>";
+}

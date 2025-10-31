@@ -15,10 +15,10 @@ elseif(isset($_GET['next']) && $_GET['next'] === "<")
 setcookie('strona', $strona, time() +3600,'/');
 
 //pobranie rozmiaru galerii
-if(isset($_COOKIE['rozmiar']))
-    $rozmiar = (int)$_COOKIE['rozmiar'];
-elseif(isset($_GET['rozmiar']) && $_GET['rozmiar']>0)
+if(isset($_GET['rozmiar']) && $_GET['rozmiar']>0)
     $rozmiar = $_GET['rozmiar'];
+elseif(isset($_COOKIE['rozmiar']))
+    $rozmiar = (int)$_COOKIE['rozmiar'];
 else
     $rozmiar = 10;
 setcookie('rozmiar', $rozmiar, time()+3600);
@@ -28,31 +28,14 @@ include 'views/gallery_view.php';
 if($_SERVER['REQUEST_METHOD'] === 'GET')
 {
     $miniatures = array();
-    $dir = "miniatures/";
-    $dir_original = "images/";
-    if(is_dir($dir))
-    {
-        if($dh = opendir($dir))
-        {
-            while (($file = readdir($dh)) != false)
-            {
-                if(is_file($dir . $file))
-                    array_push($miniatures, $file);
-            }
-        }
-        else
-            echo "Nie można otworzyć folderu";
-    }
-    else
-        echo "Nie znaleziono folderu: " . $dir;
+    $errors = array();
 
+    //pobiera zdjecia z serwera
+    list($miniatures, $errors) = load_images("miniatures/", $miniatures, $errors);
+    echo implode("<br>",$errors);
     if(count($miniatures) === 0)
         return;
 
-    echo "<table><tr>";
-    for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
-    {
-        echo "<th><a href=" . $dir_original . $miniatures[$i + $strona] . "><img src = " . $dir . $miniatures[$i + $strona] . "></a></th>";
-    }
-    echo "</tr></table>";
+    //wyświetla galerię
+    draw_gallery($rozmiar, $strona ,$miniatures);
 }
