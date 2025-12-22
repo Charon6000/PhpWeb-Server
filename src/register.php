@@ -47,13 +47,17 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 
     $errors = check_format($errors, $photo);
     check_image_size($errors, $photo);
-    if(upload_photo_miniature($photo, 'ProfilesFoto'))
-            echo "Upload miniatury przebiegł pomyślnie!<br>";
-        else
-            array_push($errors, "Nie udało się zapisać miniatury!<br>");
 
+    $db =get_db();
+    $user = $db->users->findOne(['login' => $login]);
+    if($user !== null)
+        array_push($errors, "Użytkownik już istnieje.<br>");
+
+     //zapisanie pliku do folderu images jeśli spełnia warunki
     if(count($errors) === 0)
     {
+        $password = password_hash($password, PASSWORD_DEFAULT);
+
         $db =get_db();
             $user = [
                 'email' => $email,
@@ -67,6 +71,11 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
             echo "Dodano użytkownika do bazy danych.<br>";
         else
             array_push($errors, "Nie udało się dodać użytkownika do bazy danych.<br>");
+
+        if(upload_photo_miniature($photo, 'ProfilesFoto'))
+            echo "Upload miniatury przebiegł pomyślnie!<br>";
+        else
+            array_push($errors, "Nie udało się zapisać miniatury!<br>");
     }
 
 
