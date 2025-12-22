@@ -58,7 +58,6 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
         $password = password_hash($password, PASSWORD_DEFAULT);
 
-        $db = get_db();
             $user = [
                 'email' => $email,
                 'login' => $login,

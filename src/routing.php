@@ -5,5 +5,6 @@ $routing = [
     'upload'=>'../upload.php',
     'gallery'=>'../gallery.php',
     'register'=>'../register.php',
+    'login'=>'../login.php',
 ]
 ?>
