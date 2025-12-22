@@ -1,3 +1,3 @@
 <?php
 
-require 'register.php';
+require 'login.php';
