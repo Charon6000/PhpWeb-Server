@@ -1,7 +1,9 @@
 <?php
+
 $routing = [
     ''=>'../index.php',
     'upload'=>'../upload.php',
     'gallery'=>'../gallery.php',
+    'register'=>'../register.php',
 ]
 ?>

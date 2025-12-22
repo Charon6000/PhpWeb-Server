@@ -18,10 +18,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     $errors = array();
 
     //sprawdzenie czy pliki maja rozmiar najwyżej 1 MB
-    if($file['size'] > 1000000)
-        array_push($errors, 'Plik jest za duży, może mieć maksymalnie 1 MB.');
-    elseif($file['size'] === 0)
-        array_push($errors, 'Nie podano pliku');
+    check_image_size($errors, $file);
 
     //sprawdzenie czy pliki maja format PNG lub JPG
     $errors = check_format($errors, $file);
@@ -29,8 +26,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     //zapisanie pliku do folderu images jeśli spełnia warunki
     if(count($errors) === 0)
     {
-        echo upload_photo($file);
-        echo upload_photo_miniature($file);
+        echo upload_photo($file, 'images');
+        
+        if(upload_photo_miniature($file, 'miniatures'))
+            echo "Upload miniatury przebiegł pomyślnie!<br>";
+        else
+            array_push($errors, "Nie udało się zapisać miniatury!<br>");
 
         //dodanie zdjęcia do bazy danych
         $db =get_db();
@@ -41,7 +42,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         ];
         $text = $db->images->insertOne($image);
         
-        if($text)
+        if($text->getInsertedCount() === 1)
             echo "Dodano zdjęcie do bazy danych.<br>";
         else
             array_push($errors, "Nie udało się dodać zdjęcia do bazy danych.<br>");

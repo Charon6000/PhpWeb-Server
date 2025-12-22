@@ -1,4 +1,3 @@
 <?php
 
-require 'upload.php';
-require 'gallery.php';
+require 'register.php';

@@ -1,7 +1,7 @@
 <?php
-function upload_photo($file)
+function upload_photo($file, $folderName)
 {
-    $upload_dir = '/var/www/dev/src/web/images/';
+    $upload_dir = '/var/www/dev/src/web/' . $folderName . '/';
     $file_name = basename($file['name']);
     $target = $upload_dir . $file_name;
     $tmp_path = $file['tmp_name'];
@@ -11,18 +11,25 @@ function upload_photo($file)
         return "Nie udało się zapisać pliku!<br>";
 }
 
-function upload_photo_miniature($file)
+function upload_photo_miniature($file, $folderName, $source_path = null)
 {
-    $upload_dir = '/var/www/dev/src/web/miniatures/'. basename($file['name']);
-    $source_path = '/var/www/dev/src/web/images/' . basename($file['name']);
+    $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . basename($file['name']);
     
+    //jeśli nie podano ścieżki źródłowej to pobieram z folderu images
+    if ($source_path === null) {
+        $source_path = '/var/www/dev/src/web/images/' . basename($file['name']);
+        //jeśli nie ma pliku w images, czyli oryginał nie jest zapisany, to biorę z tmp_name
+        if(is_file($source_path) === false)
+            $source_path = $file['tmp_name'];
+    }
+
     //pobieram rozmiar oryginału
     list($width, $height) = getimagesize($source_path);
 
     //puste zdj które potem nadpiszę
     $thumb = imagecreatetruecolor(200, 125);
 
-    //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)
+    // //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime_type = finfo_file($finfo, $source_path);
     switch ($mime_type) {
@@ -41,9 +48,9 @@ function upload_photo_miniature($file)
 
     //zapisanie zdj fcją z php gd
     if (imagejpeg($thumb, $upload_dir, 100))
-        return "Upload miniatury przebiegł pomyślnie!<br>";
+        return true;
     else 
-        return "Nie udało się zapisać miniatury!<br>";
+        return false;
 }
 
 function check_format($errors, $file)
@@ -59,6 +66,14 @@ function check_format($errors, $file)
     else
         array_push($errors, "Nie można odczytać pliku, możliwe, że nazwa jest za długa.");
     return $errors;
+}
+
+function check_image_size($errors, $file)
+{
+    if($file['size'] > 1000000)
+        array_push($errors, 'Plik jest za duży, może mieć maksymalnie 1 MB.');
+    elseif($file['size'] === 0)
+        array_push($errors, 'Nie podano pliku');
 }
 
 function load_images($dir, $miniatures, $errors)
