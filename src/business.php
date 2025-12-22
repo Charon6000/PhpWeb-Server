@@ -86,7 +86,35 @@ function draw_gallery($rozmiar, $strona, $miniatures)
     echo "<table><tr>";
     for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
     {
-        echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a></th>";
+        echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
+        $name = get_image_from_db($miniatures[$i + $strona]);
+
+        if($name !== null)
+            echo "<br/><b>" . $name . "</b>";
+        echo "</th>";
     }
     echo "</tr></table>";
+}
+
+// pobierz bazę danych
+function get_db()
+{
+    $mongo = new MongoDB\Client(
+        "mongodb://localhost:27017/wai",
+        [
+            'username' => 'wai_web',
+            'password' => 'w@i_w3b',
+        ]);
+
+    $db = $mongo->wai;
+
+    return $db;
+}
+
+function get_image_from_db($name)
+{
+    $db = get_db();
+    $image = $db->images->findOne(['filename' => $name]);
+
+    return $image['title'] . " - " . $image['author'];
 }

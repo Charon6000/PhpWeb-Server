@@ -7,16 +7,16 @@ if(!isset($_COOKIE['strona']))
 else
     $strona = (int)$_COOKIE['strona'];
 
-if(isset($_GET['next']) && $_GET['next'] === ">")
+if(isset($_POST['next']) && $_POST['next'] === ">")
     $strona +=1;
-elseif(isset($_GET['next']) && $_GET['next'] === "<")
+elseif(isset($_POST['next']) && $_POST['next'] === "<")
     $strona = ($strona>0) ? $strona -1 : 0;
 
 setcookie('strona', $strona, time() +3600,'/');
 
 //pobranie rozmiaru galerii
-if(isset($_GET['rozmiar']) && $_GET['rozmiar']>0)
-    $rozmiar = $_GET['rozmiar'];
+if(isset($_POST['rozmiar']) && $_POST['rozmiar']>0)
+    $rozmiar = $_POST['rozmiar'];
 elseif(isset($_COOKIE['rozmiar']))
     $rozmiar = (int)$_COOKIE['rozmiar'];
 else
@@ -25,7 +25,7 @@ setcookie('rozmiar', $rozmiar, time()+3600);
 
 include 'views/gallery_view.php';
 
-if($_SERVER['REQUEST_METHOD'] === 'GET')
+if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
     $miniatures = array();
     $errors = array();

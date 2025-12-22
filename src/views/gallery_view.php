@@ -6,9 +6,9 @@
     <title>Miniatures gallery</title>
 </head>
 <body>
-    <form method="get" 
+    <form method="post" 
         enctype="multipart/form-data" 
-        action="">
+        action="?action=gallery">
         <input type="submit" value="<" name="next"/>
         <input type="submit" value=">" name="next"/>
         Ile zdjęć Pan sobie życzy?
