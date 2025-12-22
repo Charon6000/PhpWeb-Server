@@ -21,14 +21,16 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     check_image_size($errors, $file);
 
     //sprawdzenie czy pliki maja format PNG lub JPG
-    $errors = check_format($errors, $file);
+    $extension = check_format($errors, $file);
 
     //zapisanie pliku do folderu images jeśli spełnia warunki
     if(count($errors) === 0)
     {
-        echo upload_photo($file, 'images');
+        $file_name = $title . '-' . $author . $extension;
+
+        echo upload_photo($file, 'images', $file_name);
         
-        if(upload_photo_miniature($file, 'miniatures'))
+        if(upload_photo_miniature($file, 'miniatures', $file_name))
             echo "Upload miniatury przebiegł pomyślnie!<br>";
         else
             array_push($errors, "Nie udało się zapisać miniatury!<br>");
@@ -38,7 +40,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         $image = [
             'title' => $title,
             'author' => $author,
-            'filename' => $file['name']
+            'filename' => $file_name
         ];
         $text = $db->images->insertOne($image);
         

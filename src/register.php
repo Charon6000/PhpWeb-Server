@@ -45,7 +45,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 
     // $user = $db->users->findOne(['login' => $login]);
 
-    $errors = check_format($errors, $photo);
+    $extension = check_format($errors, $photo);
     check_image_size($errors, $photo);
 
     $db =get_db();
@@ -58,12 +58,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
         $password = password_hash($password, PASSWORD_DEFAULT);
 
-        $db =get_db();
+        $db = get_db();
             $user = [
                 'email' => $email,
                 'login' => $login,
                 'password' => $password,
-                'photo' => $photo['name']
+                'photo' => $login . $extension
             ];
         $text = $db->users->insertOne($user);
             
@@ -72,7 +72,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         else
             array_push($errors, "Nie udało się dodać użytkownika do bazy danych.<br>");
 
-        if(upload_photo_miniature($photo, 'ProfilesFoto'))
+        if(upload_photo_miniature($photo, 'ProfilesFoto', $login . $extension))
             echo "Upload miniatury przebiegł pomyślnie!<br>";
         else
             array_push($errors, "Nie udało się zapisać miniatury!<br>");

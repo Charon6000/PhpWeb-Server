@@ -1,27 +1,36 @@
 <?php
-function upload_photo($file, $folderName)
-{
-    $upload_dir = '/var/www/dev/src/web/' . $folderName . '/';
-    $file_name = basename($file['name']);
-    $target = $upload_dir . $file_name;
+function upload_photo($file, $folderName, $file_name=null)
+{    
+    if($file_name === null)
+        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
+    else
+        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
+
     $tmp_path = $file['tmp_name'];
-    if(move_uploaded_file($tmp_path, $target))
+    if(move_uploaded_file($tmp_path, $upload_dir))
         return "Upload przebiegł pomyślnie!<br>";
     else
         return "Nie udało się zapisać pliku!<br>";
 }
 
-function upload_photo_miniature($file, $folderName, $source_path = null)
+function upload_photo_miniature($file, $folderName, $file_name = null)
 {
-    $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . basename($file['name']);
-    
     //jeśli nie podano ścieżki źródłowej to pobieram z folderu images
-    if ($source_path === null) {
-        $source_path = '/var/www/dev/src/web/images/' . basename($file['name']);
-        //jeśli nie ma pliku w images, czyli oryginał nie jest zapisany, to biorę z tmp_name
-        if(is_file($source_path) === false)
-            $source_path = $file['tmp_name'];
+
+    if($file_name === null)
+    {
+        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
+        $source_path = '/var/www/dev/src/web/images/' . trim(basename($file['name']));
     }
+    else
+    {
+        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
+        $source_path = '/var/www/dev/src/web/images/' . $file_name;
+    }
+    
+    //jeśli nie ma pliku w images, czyli oryginał nie jest zapisany, to biorę z tmp_name
+    if(is_file($source_path) === false)
+        $source_path = $file['tmp_name'];
 
     //pobieram rozmiar oryginału
     list($width, $height) = getimagesize($source_path);
@@ -60,12 +69,16 @@ function check_format($errors, $file)
     if($file_name !== "" && isset($finfo))
     {
         $mime_type = finfo_file($finfo, $file_name);
-        if ($mime_type !== 'image/jpeg' && $mime_type !== 'image/png')
+        if($mime_type === 'image/jpeg')
+            return '.jpg';
+        elseif($mime_type === 'image/png')
+            return '.png';
+        else
             array_push($errors, 'Nie poprawny format, plik może być jedynie w formacie png i jpg');
     }
     else
         array_push($errors, "Nie można odczytać pliku, możliwe, że nazwa jest za długa.");
-    return $errors;
+    return null;
 }
 
 function check_image_size($errors, $file)
