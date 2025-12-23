@@ -25,7 +25,7 @@ setcookie('rozmiar', $rozmiar, time()+3600);
 
 include 'views/cart_view.php';
 
-if($_SERVER['REQUEST_METHOD'] === 'GET')
+if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
     $miniatures = array();
     $errors = array();
@@ -44,6 +44,15 @@ if($_SERVER['REQUEST_METHOD'] === 'GET')
             $db = get_db();
             $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
             // echo $id . $value;
+        }
+    }
+
+    if(isset($_POST['delete']))
+    {
+
+        foreach($_POST['delete'] as $id => $value)
+        {
+            $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'off']]);
         }
     }
 
