@@ -111,17 +111,40 @@ function load_images($dir, $miniatures, $errors)
 
 function draw_gallery($rozmiar, $strona, $miniatures)
 {
+    echo "<form method='post' action='?action=gallery'>";
     echo "<table><tr>";
     for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
     {
-        echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
-        $name = get_image_from_db($miniatures[$i + $strona]);
+        $image = get_image_from_db($miniatures[$i + $strona]);
 
-        if($name !== null)
-            echo "<br/><b>" . $name . "</b>";
+        if($image !== null)
+        {
+            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
+            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
+            
+            if(!isset($image['showed'])) 
+            {
+                $image['showed'] = false;
+                replace_image_in_db($image);
+            }
+
+            if(isset($image['showed']) && $image['showed'])
+                echo "<input name='showed[{$image['_id']}]' checked type='checkbox'>";
+            else
+                echo "<input name='showed[{$image['_id']}]' type='checkbox'>";
+
+            if(!isset($image['count'])) 
+            {
+                $image['count'] = 1;
+                replace_image_in_db($image);
+            }
+
+            echo "<input type='number' name='count[{$image['_id']}]' value ='" . $image['count'] . "'>";
+        }
         echo "</th>";
     }
-    echo "</tr></table>";
+    echo "<input type='submit' value='Zapamiętaj zmiany' />";
+    echo "</tr></table></form>";
 }
 
 // pobierz bazę danych
@@ -144,5 +167,11 @@ function get_image_from_db($name)
     $db = get_db();
     $image = $db->images->findOne(['filename' => $name]);
 
-    return $image['title'] . " - " . $image['author'];
+    return $image;
+}
+
+function replace_image_in_db($image)
+{
+    $db = get_db();
+    $db->images->replaceOne(['_id'=>$image['_id']], $image);
 }

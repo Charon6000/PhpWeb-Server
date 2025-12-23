@@ -6,7 +6,7 @@
     <title>Miniatures gallery</title>
 </head>
 <body>
-    <form method="post" 
+    <form method="post"
         enctype="multipart/form-data" 
         action="?action=gallery">
         <input type="submit" value="<" name="next"/>

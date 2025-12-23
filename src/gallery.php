@@ -36,6 +36,27 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     if(count($miniatures) === 0)
         return;
 
+    // aktualizuj bazę danych zgodnie ze zmianami w formularzu
+    if(isset($_POST['count']))
+    {
+        foreach($_POST['count'] as $id => $value)
+        {
+            $db = get_db();
+            $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
+            echo $id . $value;
+        }
+    }
+
+    if(isset($_POST['showed']))
+    {
+        foreach($_POST['showed'] as $id => $value)
+        {
+            $db = get_db();
+            $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => $value]]);
+            echo $id . $value;
+        }
+    }
+
     //wyświetla galerię
     draw_gallery($rozmiar, $strona ,$miniatures);
 }

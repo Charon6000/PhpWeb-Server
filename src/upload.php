@@ -40,7 +40,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         $image = [
             'title' => $title,
             'author' => $author,
-            'filename' => $file_name
+            'filename' => $file_name,
+            'showed' => false,
+            'count' => 1
         ];
         $text = $db->images->insertOne($image);
         
