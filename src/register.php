@@ -48,9 +48,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
     $extension = check_format($errors, $photo);
     check_image_size($errors, $photo);
 
-    $db =get_db();
-    $user = $db->users->findOne(['login' => $login]);
-    if($user !== null)
+    if(!is_login_availabe($login))
         array_push($errors, "Użytkownik już istnieje.<br>");
 
      //zapisanie pliku do folderu images jeśli spełnia warunki

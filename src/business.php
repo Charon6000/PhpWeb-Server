@@ -215,3 +215,23 @@ function get_number_from_cart()
     return $counter;
 
 }
+
+function is_login_availabe($login)
+{
+    $db =get_db();
+    $user = $db->users->findOne(['login' => $login]);
+    if($user !== null)
+        return false;
+    return true;
+}
+
+function get_user_login_by_ID($id)
+{
+    $db = get_db();
+    $user = $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
+
+    if($user !== null)
+        return $user['login'];
+
+    return "";
+}

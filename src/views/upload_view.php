@@ -11,7 +11,14 @@
         action="">
         <input type="file" name="zdjecie"/><br/>
         Tytuł: <input type="text" name="tytul"/><br/>
-        Autor: <input type="text" name="autor"/><br/>
+        Autor: <input type="text" name="autor" value= "<?= isset($_SESSION['id']) ? get_user_login_by_ID($_SESSION['id']) : ""?>" /><br/>
+        <?php
+        if(isset($_SESSION['id']))
+        {
+            echo "<label>Publiczne</label>";
+            echo "<input type='checkbox' name='is_public'/><br/>";
+        }
+        ?>
         <input type="submit" value="Zatwierdź"/>
     </form>
 </body>

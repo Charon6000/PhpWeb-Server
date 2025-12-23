@@ -1,8 +1,8 @@
 <?php
+require_once 'business.php';
 include 'views/upload_view.php';
 
 //pobranie koniecznych funkcji z logiki biznesowej
-require_once 'business.php';
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
@@ -35,6 +35,16 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         else
             array_push($errors, "Nie udało się zapisać miniatury!<br>");
 
+        if(isset($_SESSION['id']))
+        {
+            if(isset($_POST['is_public']) && $_POST['is_public'] === 'on')
+                $is_public = true;
+            else
+                $is_public = false;
+        }
+        else
+            $is_public = true;
+
         //dodanie zdjęcia do bazy danych
         $db =get_db();
         $image = [
@@ -42,7 +52,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
             'author' => $author,
             'filename' => $file_name,
             'showed' => 'off',
-            'count' => 1
+            'count' => 1,
+            'is_public' => $is_public
         ];
         $text = $db->images->insertOne($image);
         
