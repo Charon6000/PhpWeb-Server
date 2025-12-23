@@ -133,13 +133,13 @@ function draw_gallery($rozmiar, $strona, $miniatures)
             }
             
             // Kiedy to nie właściciel zdjecia
-            if(!$image['is_public'] && isset($_SESSION['id']) && $image['author'] !== get_user_login_by_ID($_SESSION['id']))
+            if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) !== 0)
             {
                 $rozmiar +=1;
                 continue; 
             }
             // Kiedy to właściciel zdjęcia
-            else if(!$image['is_public'] && isset($_SESSION['id']) && $image['author'] === get_user_login_by_ID($_SESSION['id']))
+            else if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) === 0)
             {
                 $image['title'] = $image['title'] . " (zdj prywatne)";
             }
