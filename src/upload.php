@@ -37,7 +37,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 
         if(isset($_SESSION['id']))
         {
-            if(isset($_POST['is_public']) && $_POST['is_public'] === 'on')
+            if(isset($_POST['is_public']) && $_POST['is_public'] === 'public')
                 $is_public = true;
             else
                 $is_public = false;

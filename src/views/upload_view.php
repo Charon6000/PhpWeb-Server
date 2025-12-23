@@ -16,7 +16,9 @@
         if(isset($_SESSION['id']))
         {
             echo "<label>Publiczne</label>";
-            echo "<input type='checkbox' name='is_public'/><br/>";
+            echo "<input type='radio' name='is_public' value ='public' checked /><br/>";
+            echo "<label>Prywatne</label>";
+            echo "<input type='radio' name='is_public' value ='private'/><br/>";
         }
         ?>
         <input type="submit" value="Zatwierdź"/>

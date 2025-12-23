@@ -119,14 +119,41 @@ function draw_gallery($rozmiar, $strona, $miniatures)
 
         if($image !== null)
         {
-            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
-            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
-            
+            //walidacja zdjecia
+            if(!isset($image['is_public']))
+            {
+                $image['is_public'] = false;
+                replace_image_in_db($image);
+            }
+
             if(!isset($image['showed'])) 
             {
                 $image['showed'] = 'off';
                 replace_image_in_db($image);
             }
+            
+            // Kiedy to nie właściciel zdjecia
+            if(!$image['is_public'] && isset($_SESSION['id']) && $image['author'] !== get_user_login_by_ID($_SESSION['id']))
+            {
+                $rozmiar +=1;
+                continue; 
+            }
+            // Kiedy to właściciel zdjęcia
+            else if(!$image['is_public'] && isset($_SESSION['id']) && $image['author'] === get_user_login_by_ID($_SESSION['id']))
+            {
+                $image['title'] = $image['title'] . " (zdj prywatne)";
+            }
+            // Kiedy nie zalogowany
+            else if(!$image['is_public'] && !isset($_SESSION['id']))
+            {
+                $rozmiar += 1;
+                continue; 
+            }
+
+            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
+            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
+            
+            
 
             if($image['showed'] === 'on')
                 echo "<input name='showed[{$image['_id']}]' checked type='checkbox'>";
