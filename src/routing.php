@@ -6,5 +6,6 @@ $routing = [
     'gallery'=>'../gallery.php',
     'register'=>'../register.php',
     'login'=>'../login.php',
+    'cart' => '../cart.php',
 ]
 ?>

@@ -124,14 +124,49 @@ function draw_gallery($rozmiar, $strona, $miniatures)
             
             if(!isset($image['showed'])) 
             {
+                $image['showed'] = 'off';
+                replace_image_in_db($image);
+            }
+
+            if($image['showed'])
+                echo "<input name='showed[{$image['_id']}]' checked type='checkbox'>";
+            else
+                echo "<input name='showed[{$image['_id']}]' type='checkbox'>";
+
+            if(!isset($image['count'])) 
+            {
+                $image['count'] = 1;
+                replace_image_in_db($image);
+            }
+
+            echo "<input type='number' name='count[{$image['_id']}]' value ='" . $image['count'] . "'>";
+        }
+        echo "</th>";
+    }
+    echo "<input type='submit' value='Zapamiętaj zmiany' />";
+    echo "</tr></table></form>";
+}
+
+function draw_cart($rozmiar, $strona, $miniatures)
+{
+    echo "<form method='post' action='?action=cart'>";
+    echo "<table><tr>";
+    for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
+    {
+        $image = get_image_from_db($miniatures[$i + $strona]);
+
+        if($image !== null && isset($image['showed']) && $image['showed'])
+        {
+            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
+            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
+            
+            if(!isset($image['showed'])) 
+            {
                 $image['showed'] = false;
                 replace_image_in_db($image);
             }
 
-            if(isset($image['showed']) && $image['showed'])
-                echo "<input name='showed[{$image['_id']}]' checked type='checkbox'>";
-            else
-                echo "<input name='showed[{$image['_id']}]' type='checkbox'>";
+            echo "<input name='delete[{$image['_id']}]' type='checkbox'>";
 
             if(!isset($image['count'])) 
             {

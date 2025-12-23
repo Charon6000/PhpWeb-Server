@@ -47,11 +47,15 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
         }
     }
 
+    //zapisz tylko te zaznaczone
     if(isset($_POST['showed']))
     {
+        //wyzeruj wszystkie zapisane zdjecia
+        $db = get_db();
+        $db->images->updateMany([], ['$set' => ['showed'=>false]]);
+
         foreach($_POST['showed'] as $id => $value)
         {
-            $db = get_db();
             $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => $value]]);
             echo $id . $value;
         }
