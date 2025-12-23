@@ -3,17 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Miniatures gallery</title>
+    <title>Cart</title>
 </head>
 <body>
-    <form method="post"
-        enctype="multipart/form-data" 
-        action="?action=cart">
-        <input type="submit" value="<" name="next"/>
-        <input type="submit" value=">" name="next"/>
-        Ile zdjęć Pan sobie życzy?
-        <input type="number" name="rozmiar"/>
-        <input type="submit" value="Zatwierdź"/>
-    </form>
+    <div class="cart:
+        <div class="cart_number"><?= get_number_from_cart() ?></div>
+        <img class="cart_icon" src="https://img.icons8.com/?size=100&id=QVQY51sDgy1I&format=png&color=000000" />
+    </div>
 </body>
 </html>

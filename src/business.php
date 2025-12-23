@@ -135,21 +135,22 @@ function draw_gallery($rozmiar, $strona, $miniatures)
         }
         echo "</th>";
     }
-    echo "<input type='submit' value='Usuń zaznaczone z zapamiętanych' />";
+    echo "<input type='submit' value='Zapamiętaj zmiany' />";
     echo "</tr></table></form>";
 }
 
-function draw_cart($rozmiar, $strona, $miniatures)
+function draw_cart($miniatures)
 {
+    $rozmiar = 20;
     echo "<form method='post' action='?action=cart'>";
     echo "<table><tr>";
-    for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
+    for($i = 0; $i<$rozmiar && $i < count($miniatures); $i++)
     {
-        $image = get_image_from_db($miniatures[$i + $strona]);
+        $image = get_image_from_db($miniatures[$i]);
 
         if($image !== null && isset($image['showed']) && $image['showed'] === 'on')
         {
-            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
+            echo "<th><a href= images/". $miniatures[$i] . "><img src = miniatures/" . $miniatures[$i] . "></a>";
             echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
             
             if(!isset($image['showed'])) 
@@ -160,7 +161,7 @@ function draw_cart($rozmiar, $strona, $miniatures)
 
             echo "<input name='delete[{$image['_id']}]' type='checkbox'>";
 
-            if(!isset($image['count'])) 
+            if(!isset($image['count']))
             {
                 $image['count'] = 1;
                 replace_image_in_db($image);
@@ -170,7 +171,7 @@ function draw_cart($rozmiar, $strona, $miniatures)
         }
         echo "</th>";
     }
-    echo "<input type='submit' value='Zapamiętaj zmiany' />";
+    echo "<input type='submit' value='Usuń zaznaczone z zapamiętanych' />";
     echo "</tr></table></form>";
 }
 
@@ -201,4 +202,16 @@ function replace_image_in_db($image)
 {
     $db = get_db();
     $db->images->replaceOne(['_id'=>$image['_id']], $image);
+}
+
+function get_number_from_cart()
+{
+    $db = get_db();
+    $cart_list = $db->images->find(['showed' => 'on']);
+    $counter = 0;
+    foreach($cart_list as $item)
+        $counter += $item['count'];
+
+    return $counter;
+
 }
