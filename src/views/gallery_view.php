@@ -15,5 +15,11 @@
         <input type="number" name="rozmiar"/>
         <input type="submit" value="Zatwierdź"/>
     </form>
+    <?php
+    if(isset($model['miniatures']) && count($model['miniatures'])>0 && isset($model['rozmiar']) && isset($model['strona']) && count($model['errors'])===0)
+        draw_gallery($model['rozmiar'], $model['strona'] ,$model['miniatures']);
+    else if(isset($model['errors']) && count($model['errors'])!==0)
+        echo implode("<br>", $model['errors']);
+    ?>
 </body>
 </html>

@@ -96,34 +96,35 @@ function gallery(&$model)
 {
     //pobranie strony galerii
     if(!isset($_COOKIE['strona']))
-        $strona = 0;
+        $model['strona'] = 0;
     else
-        $strona = (int)$_COOKIE['strona'];
+        $model['strona'] = (int)$_COOKIE['strona'];
 
     if(isset($_POST['next']) && $_POST['next'] === ">")
-        $strona +=1;
+        $model['strona'] +=1;
     elseif(isset($_POST['next']) && $_POST['next'] === "<")
-        $strona = ($strona>0) ? $strona -1 : 0;
+        $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
 
-    setcookie('strona', $strona, time() +3600,'/');
+    setcookie('strona', $model['strona'], time() +3600,'/');
 
     //pobranie rozmiaru galerii
     if(isset($_POST['rozmiar']) && $_POST['rozmiar']>0)
-        $rozmiar = $_POST['rozmiar'];
+        $model['rozmiar'] = $_POST['rozmiar'];
     elseif(isset($_COOKIE['rozmiar']))
-        $rozmiar = (int)$_COOKIE['rozmiar'];
+        $model['rozmiar'] = (int)$_COOKIE['rozmiar'];
     else
-        $rozmiar = 10;
-    setcookie('rozmiar', $rozmiar, time()+3600);
+        $model['rozmiar'] = 10;
+    setcookie('rozmiar', $model['rozmiar'], time()+3600);
 
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
-        $miniatures = array();
-        $errors = array();
+        $model['miniatures'] = array();
+        $model['errors'] = array();
 
         //pobiera zdjecia z serwera
-        list($miniatures, $errors) = load_images("miniatures/", $miniatures, $errors);
-        if(count($miniatures) === 0)
+        list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
+        
+        if(count($model['miniatures']) === 0)
         {
             echo "Brak miniatur.";
             return;
@@ -137,15 +138,9 @@ function gallery(&$model)
             $db->images->updateMany([], ['$set' => ['showed'=>false]]);
 
             foreach($_POST['showed'] as $id => $value)
-            {
                 $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'on']]);
-                // echo $id . $value;
-            }
         }
-        echo implode("<br>",$errors);
-
-        //wyświetla galerię
-        draw_gallery($rozmiar, $strona ,$miniatures);
+        
     }
     return 'gallery_view';
 }
