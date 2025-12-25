@@ -6,12 +6,18 @@
     <title>Login</title>
 </head>
 <body>
-    <form method="get" 
+    <form method="post" 
         enctype="multipart/form-data" 
-        action="?action=login">
+        action="">
         Login: <input type="text" name="login"/><br/>
         Hasło: <input type="password" name="password"/><br/>
         <input type="submit" value="Zatwierdź"/>
     </form>
+    <?php
+        if(isset($model['feedback']))
+            echo $model['feedback'];
+        else if(isset($model['errors']) && count($model['errors'])>0)
+            echo implode('<br>', $model['errors']);
+    ?>
 </body>
 </html>

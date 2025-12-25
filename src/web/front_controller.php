@@ -1,6 +1,5 @@
 <?php
 //sesja
-//kontrola dostepu
 session_start();
 
 //obsuługa autoload
@@ -13,8 +12,6 @@ require_once '../dispatcher.php';
 //obsługa kontrolerów
 require_once '../controllers.php';
 
-if(!isset($_GET['action']))
-    $_GET['action'] = '';
-
-$action_url = $_GET['action'];
+//czyszczenie z powtarzających się / w linku
+$action_url = trim($_GET['action'] ?? '', '/');
 dispatch($routing, $action_url);

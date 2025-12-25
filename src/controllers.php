@@ -30,65 +30,71 @@ function search(&$model)
 
 function login(&$model)
 {
-    if($_SERVER['REQUEST_METHOD'] === 'GET')
+    if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
         if(!isset($_SESSION['id']))
         {
-            if(!isset($_GET['login']))
-            {
-                echo "Nie podano loginu.";
-            }
-            elseif(!isset($_GET['password']))
-            {
-                echo "Nie podano hasła";
-            }
+            $model['errors'] = array();
+            if(!isset($_POST['login']))
+                array_push($model['errors'], "Nie podano loginu.");
+            elseif(!isset($_POST['password']))
+                array_push($model['errors'], "Nie podano hasła");
             else
             {
-                $login = $_GET['login'];
-                $password = $_GET['password'];
-
-                $errors = array();
+                $login = $_POST['login'];
+                $password = $_POST['password'];
 
                 $db =get_db();
                 $user = $db->users->findOne(['login' => $login]);
                 if($user === null)
-                    array_push($errors, "Użytkownik nie istnieje.<br>");
+                    array_push($model['errors'], "Użytkownik nie istnieje.<br>");
                 else if(!password_verify($password, $user['password']))
-                    array_push($errors, "Złe hasło dla podanego loginu.<br>");
+                    array_push($model['errors'], "Złe hasło dla podanego loginu.<br>");
 
                 //zapisanie pliku do folderu images jeśli spełnia warunki
-                if(count($errors) === 0)
+                if(count($model['errors']) === 0)
                 {
                     // Zapisz id do sesji
                     $_SESSION['id'] = $user['_id'];
-                    echo "Zostałeś zalogowany!";
+                    $model['feedback'] = "Zostałeś zalogowany!";
                 }
-
-                echo implode('<br>',$errors);
             }
-
-
             return 'login_view';
         }
         else
+        {
+            //jesli zalogowany to pobierz dane uzytkownika
+            $db =get_db();
+            $user = $db->users->findOne(['_id' => $_SESSION['id']]);
+            $model['login'] = $user['login'];
+            $model['email'] = $user['email'];
+            $model['profile_photo'] = 'ProfilesFoto/' . $user['photo'];
+            return 'logged_view';
+        }
+        
+    }
+    else
+    {
+        if(isset($_SESSION['id']))
         {
             $db =get_db();
             $user = $db->users->findOne(['_id' => $_SESSION['id']]);
 
             $path= 'ProfilesFoto/' . $user['photo'];
             if(is_file($path))
-                echo "<img class='profile' src='" . $path . "'/><br/>";
-            echo "<h1>" . $user['login'] . "</h1>";
-            echo "<p>" . $user['email'] . "</p>";
+                $model['profile_photo'] = $path;
+            $model['login'] = $user['login'];
+            $model['email'] = $user['email'];
 
             if(isset($_GET['logout']))
             {
                 session_destroy();
                 session_unset();
-                echo "<p>Pomyślnie wylogowano</p>";
+                $model['feedback'] = "<p>Pomyślnie wylogowano</p>";
             }
             return 'logged_view';
         }
+        return 'login_view';
     }
 }
 
@@ -244,7 +250,6 @@ function cart(&$model)
 
     //pobiera zdjecia z serwera
     list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
-    echo implode("<br>",$model['errors']);
 
     return 'cart_view';
 }

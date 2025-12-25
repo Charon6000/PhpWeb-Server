@@ -8,7 +8,7 @@
 <body>
     <form method="post" 
         enctype="multipart/form-data" 
-        action="?action=register">
+        action="">
         Email: <input type="text" name="email"/><br/>
         Login: <input type="text" name="login"/><br/>
         Hasło: <input type="password" name="password"/><br/>

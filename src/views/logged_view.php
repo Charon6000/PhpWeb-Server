@@ -8,8 +8,19 @@
 <body>
     <form method="get" 
         enctype="multipart/form-data" 
-        action="?action=login">
-        <input name="logout" type="submit" value="Wyloguj"/>
+        action="">
+        <input name="logout" type="submit" value="Wyloguj"/><br/>
+        <?php
+            echo "<img class='profile' src='" . ($model['profile_photo']??" ") . "'/><br/>";
+            echo "<h1>" . ($model['login']??" ") . "</h1>";
+            echo "<p>" . ($model['email']??" ") . "</p>";
+        ?>
     </form>
+    <?php
+        if(isset($model['feedback']))
+            echo $model['feedback'];
+        else if(isset($model['errors']) && count($model['errors'])>0)
+            echo implode('<br>', $model['errors']);
+    ?>
 </body>
 </html>
