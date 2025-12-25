@@ -239,17 +239,12 @@ function cart(&$model)
 
         echo "Dokonano zmian.";
     }
-    $miniatures = array();
-    $errors = array();
+    $model['miniatures'] = array();
+    $model['errors'] = array();
 
     //pobiera zdjecia z serwera
-    list($miniatures, $errors) = load_images("miniatures/", $miniatures, $errors);
-    echo implode("<br>",$errors);
-    if(count($miniatures) === 0)
-        return;
-
-    //wyświetla galerię
-    draw_cart($miniatures);
+    list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    echo implode("<br>",$model['errors']);
 
     return 'cart_view';
 }
