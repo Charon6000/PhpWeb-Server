@@ -1,13 +1,13 @@
 <?php
 
 $routing = [
-    ''=>'../index.php',
-    'upload'=>'../upload.php',
-    'gallery'=>'../gallery.php',
-    'register'=>'../register.php',
-    'login'=>'../login.php',
-    'cart' => '../cart.php',
-    'search' => '../views/search_view.php',
-    'searching' => '../searching.php',
+    ''=>'login',
+    'upload'=>'upload',
+    'gallery'=>'gallery',
+    'register'=>'register',
+    'login'=>'login',
+    'cart' => 'cart',
+    'search' => 'search',
+    'searching' => 'searching',
 ]
 ?>
