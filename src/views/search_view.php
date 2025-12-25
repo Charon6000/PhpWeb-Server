@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <script>
+        function searchFunction(searchValue) {
+            if(searchValue.length === 0) {
+                document.getElementById("searchResults").innerHTML = "";
+                return;
+            }
+            else{
+                const xhttp = new XMLHttpRequest();
+                xhttp.onload = function() {
+                    document.getElementById("searchResults").innerHTML = this.responseText;
+                }
+                xhttp.open("GET", "?action=searching&searchValue=" + searchValue);
+                xhttp.send();
+            }
+        }
+    </script>
+
+</head>
+<body>
+    Wyszukaj: <input type="text" id="search" onkeyup="searchFunction(this.value)"/><br/>
+    <div id="searchResults"></div>
+</body>
+</html>

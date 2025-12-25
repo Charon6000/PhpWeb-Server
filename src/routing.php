@@ -7,5 +7,7 @@ $routing = [
     'register'=>'../register.php',
     'login'=>'../login.php',
     'cart' => '../cart.php',
+    'search' => '../views/search_view.php',
+    'searching' => '../searching.php',
 ]
 ?>
