@@ -32,7 +32,6 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 
     //pobiera zdjecia z serwera
     list($miniatures, $errors) = load_images("miniatures/", $miniatures, $errors);
-    echo implode("<br>",$errors);
     if(count($miniatures) === 0)
         return;
 
@@ -49,6 +48,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
             // echo $id . $value;
         }
     }
+    echo implode("<br>",$errors);
 
     //wyświetla galerię
     draw_gallery($rozmiar, $strona ,$miniatures);

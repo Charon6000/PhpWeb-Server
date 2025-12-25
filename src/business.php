@@ -262,3 +262,22 @@ function get_user_login_by_ID($id)
 
     return "";
 }
+
+function get_gallery_search($errors, $searchValue)
+{
+    $miniatures = array();
+    $db = get_db();
+    $query = ['title'=> ['$regex' => $searchValue, '$options' => 'i']];
+    $images = $db->images->find($query);
+
+    if($images === null)
+    {
+        array_push($errors, "Brak wyników wyszukiwania");
+        return $miniatures;
+    }
+    
+    foreach($images as $image)
+        $miniatures[] = $image['filename'];
+
+    return $miniatures;
+}
