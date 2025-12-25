@@ -23,5 +23,12 @@
         ?>
         <input type="submit" value="Zatwierdź"/>
     </form>
+    <?php
+    if(isset($model['feedback']) && count($model['feedback']) > 0)
+        echo implode('<br>',$model['feedback']);
+    
+    if(isset($model['errors']) && count($model['errors']) > 0)
+        echo implode('<br>',$model['errors']);
+    ?>
 </body>
 </html>

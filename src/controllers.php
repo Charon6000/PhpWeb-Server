@@ -165,26 +165,32 @@ function upload(&$model)
         }
         else return;
 
-        //zmienna przechowująca błędy
-        $errors = array();
+        //zmienne przechowujące błędy i informacje zwrotne
+        $model['errors'] = array();
+        $model['feedback'] = array();
+
+        if(preg_match('/\s/', $title) || preg_match('/\s/', $author))
+        {
+            array_push($model['errors'], "Tytuł i autor nie mogą zawierać znaków białych.");
+        }
 
         //sprawdzenie czy pliki maja rozmiar najwyżej 1 MB
-        check_image_size($errors, $file);
+        check_image_size($model['errors'], $file);
 
         //sprawdzenie czy pliki maja format PNG lub JPG
-        $extension = check_format($errors, $file);
+        $extension = check_format($model['errors'], $file);
 
         //zapisanie pliku do folderu images jeśli spełnia warunki
-        if(count($errors) === 0)
+        if(count($model['errors']) === 0)
         {
             $file_name = $title . '-' . $author . $extension;
 
-            echo upload_photo($file, 'images', $file_name);
+            array_push($model['errors'], upload_photo($file, 'images', $file_name));
             
             if(upload_photo_miniature($file, 'miniatures', $file_name))
-                echo "Upload miniatury przebiegł pomyślnie!<br>";
+                array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!");
             else
-                array_push($errors, "Nie udało się zapisać miniatury!<br>");
+                array_push($model['errors'], "Nie udało się zapisać miniatury!");
 
             if(isset($_SESSION['id']))
             {
@@ -209,13 +215,10 @@ function upload(&$model)
             $text = $db->images->insertOne($image);
             
             if($text->getInsertedCount() === 1)
-                echo "Dodano zdjęcie do bazy danych.<br>";
+                array_push($model['feedback'], "Dodano zdjęcie do bazy danych.");
             else
-                array_push($errors, "Nie udało się dodać zdjęcia do bazy danych.<br>");
+                array_push($model['errors'], "Nie udało się dodać zdjęcia do bazy danych.");
         }
-
-        //feedback dla użytkownika
-        echo implode('<br>',$errors);
     }
     return 'upload_view';
 }

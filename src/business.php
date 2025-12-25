@@ -111,7 +111,7 @@ function load_images($dir, $miniatures, $errors)
 
 function draw_gallery($rozmiar, $strona, $miniatures)
 {
-    echo "<form method='post' action='?action=gallery'>";
+    echo "<form method='post'>";
     echo "<table><tr>";
     for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
     {
@@ -169,7 +169,7 @@ function draw_gallery($rozmiar, $strona, $miniatures)
 function draw_cart($miniatures)
 {
     $rozmiar = 20;
-    echo "<form method='post' action='?action=cart'>";
+    echo "<form method='post'>";
     echo "<table><tr>";
     for($i = 0; $i<$rozmiar && $i < count($miniatures); $i++)
     {
