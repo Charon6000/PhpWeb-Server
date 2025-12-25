@@ -234,8 +234,9 @@ function cart(&$model)
         {
             foreach($_POST['count'] as $id => $value)
             {
+                if($value < 1)
+                    $value = 1;
                 $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
-                // echo $id . $value;
             }
         }
 
