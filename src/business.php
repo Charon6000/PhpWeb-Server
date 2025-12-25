@@ -62,7 +62,7 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
         return false;
 }
 
-function check_format($errors, $file)
+function check_format(&$errors, $file)
 {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $file_name = $file['tmp_name'];
@@ -81,7 +81,7 @@ function check_format($errors, $file)
     return null;
 }
 
-function check_image_size($errors, $file)
+function check_image_size(&$errors, $file)
 {
     if($file['size'] > 1000000)
         array_push($errors, 'Plik jest za duży, może mieć maksymalnie 1 MB.');
@@ -263,7 +263,7 @@ function get_user_login_by_ID($id)
     return "";
 }
 
-function get_gallery_search($errors, $searchValue)
+function get_gallery_search(&$errors, $searchValue)
 {
     $miniatures = array();
     $db = get_db();

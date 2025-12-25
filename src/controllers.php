@@ -57,6 +57,7 @@ function login(&$model)
                     // Zapisz id do sesji
                     $_SESSION['id'] = $user['_id'];
                     $model['feedback'] = "Zostałeś zalogowany!";
+                    return 'redirect:login';
                 }
             }
             return 'login_view';
@@ -91,6 +92,7 @@ function login(&$model)
                 session_destroy();
                 session_unset();
                 $model['feedback'] = "<p>Pomyślnie wylogowano</p>";
+                return 'login_view';
             }
             return 'logged_view';
         }
@@ -256,55 +258,40 @@ function cart(&$model)
 
 function register(&$model)
 {
+    if(isset($_SESSION['id']))
+        return 'redirect:login';
+
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
-        if(!isset($_POST['email']))
-        {
-            echo "Nie podano emaila.";
-            return;
-        }
-        elseif(!isset($_POST['login']))
-        {
-            echo "Nie podano loginu.";
-            return;
-        }
-        elseif(!isset($_POST['password']))
-        {
-            echo "Nie podano hasła";
-            return;
-        }
-        elseif(!isset($_POST['repeated_password']))
-        {
-            echo "Nie podano potwierdzenia hasła.";
-            return;
-        }
-        elseif($_POST['password'] !== $_POST['repeated_password'])
-        {
-            echo "Hasła nie są zgodne.";
-            return;
-        }
-        elseif(!isset($_FILES['photo']))
-        {
-            echo "Nie podano zdjęcia profilowego.";
-            return;
-        }
+        $model['errors'] = array();
+        $model['feedback'] = array();
+
+        if(!isset($_POST['email']) || empty($_POST['email']))
+            array_push($model['errors'], "Nie podano emaila.");
+        else if(!isset($_POST['login']) || empty($_POST['login']))
+            array_push($model['errors'], "Nie podano loginu.");
+        else if(!isset($_POST['password']) || empty($_POST['password']))
+            array_push($model['errors'], "Nie podano hasła");
+        else if(!isset($_POST['repeated_password']) || empty($_POST['repeated_password']))
+            array_push($model['errors'], "Nie podano potwierdzenia hasła.");
+        else if(strcmp($_POST['password'], $_POST['repeated_password']) !== 0)
+            array_push($model['errors'], "Hasła nie są zgodne.");
+        else if(!isset($_FILES['photo']) || empty($_FILES['photo']))
+            array_push($model['errors'], "Nie podano zdjęcia profilowego.");
+
         $photo = $_FILES['photo'];
         $email = $_POST['email'];
         $login = $_POST['login'];
         $password = $_POST['password'];
 
-        $errors = array();
-
-        // $user = $db->users->findOne(['login' => $login]);
-
-        $extension = check_format($errors, $photo);
-        check_image_size($errors, $photo);
+        $extension = check_format($model['errors'], $photo);
+        check_image_size($model['errors'], $photo);
 
         if(!is_login_availabe($login))
-            array_push($errors, "Użytkownik już istnieje.<br>");
+            array_push($model['errors'], "Użytkownik już istnieje.<br>");
 
         //zapisanie pliku do folderu images jeśli spełnia warunki
-        if(count($errors) === 0)
+        if(count($model['errors']) === 0)
         {
             $db =get_db();
             $password = password_hash($password, PASSWORD_DEFAULT);
@@ -318,17 +305,18 @@ function register(&$model)
             $text = $db->users->insertOne($user);
                 
             if($text->getInsertedCount() === 1)
-                echo "Dodano użytkownika do bazy danych.<br>";
+                array_push($model['feedback'], "Dodano użytkownika do bazy danych.<br>");
             else
-                array_push($errors, "Nie udało się dodać użytkownika do bazy danych.<br>");
+                array_push($model['errors'], "Nie udało się dodać użytkownika do bazy danych.<br>");
 
-            if(upload_photo_miniature($photo, 'ProfilesFoto', $login . $extension))
-                echo "Upload miniatury przebiegł pomyślnie!<br>";
+            if(count($model['errors']) === 0 && upload_photo_miniature($photo, 'ProfilesFoto', $login . $extension))
+            {
+                array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!<br>");
+                return 'redirect:login';
+            }
             else
-                array_push($errors, "Nie udało się zapisać miniatury!<br>");
+                array_push($model['errors'], "Nie udało się zapisać miniatury!<br>");
         }
-        
-        echo implode('<br>',$errors);
     }
     return 'register_view';
 }
