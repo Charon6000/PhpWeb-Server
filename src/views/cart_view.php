@@ -8,9 +8,12 @@
     <link rel="stylesheet" href="../static/style.css">
 </head>
 <body>
-    <div class="cart:
-        <div class="cart_number"><?= get_number_from_cart() ?></div>
-        <img class="cart_icon" src="https://img.icons8.com/?size=100&id=QVQY51sDgy1I&format=png&color=000000" />
+    <div >
+        <img 
+            class="img-fluid img-rounded cart_icon icon" 
+            src="https://img.icons8.com/?size=100&id=QVQY51sDgy1I&format=png&color=000000" 
+        />
+        <div class=" translate-middle badge"><?= get_number_from_cart() ?></div>
     </div>
     <?php
     if(isset($model['miniatures']) && count($model['miniatures']) > 0 && count($model['errors']) === 0)

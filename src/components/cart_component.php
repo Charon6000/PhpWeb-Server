@@ -1,19 +1,41 @@
 <form method='post'>
-    <table class="table table-bordered table-striped">
-        <tr class="row">
-            <?php foreach($model['miniatures'] as $i => $miniature) { ?>
-                <th class="thumbnail col-md-2.5">
-                    <a href="static/images/<?= $miniature['filename'] ?>">
-                        <img src='static/miniatures/<?= $miniature['filename']; ?>'/>
+    <table class="table table-borderless">
+        <tr>
+            <?php for($i=0; $i<count($model['miniatures']); $i++) { 
+
+                if($i % 5 === 0 && $i !== 0) { 
+                    echo "</tr><tr>";
+                }
+            ?>
+                <th class="text-center align-middle">
+                    <a href="static/images/<?= $model['miniatures'][$i]['filename'] ?>">
+                        <img 
+                        class="img-fluid img-rounded"
+                        src='static/miniatures/<?= $model['miniatures'][$i]['filename']; ?>'
+                        />
                     </a>
                     <br/>
-                    <b><?php echo $miniature['title'] . " - " . $miniature['author'] ?></b>
+                        <div class="card-title-container">
+                            <h4 class="card-title">
+                                <?= $model['miniatures'][$i]['title'] ?> - <?= $model['miniatures'][$i]['author'] ?>
+                            </h4>
+                        </div>
                     <br/>
-                    <input type='checkbox' name='delete[<?= $miniature['_id'] ?>]' value='<?= $miniature['showed']; ?>' <?= $miniature['showed'] === 'on' ? 'checked' : '' ?> />
-                    <input type='number' name='count[<?= $miniature['_id'] ?>]' value='<?= $miniature['count']; ?>' />
+                    <input class="form-check-input"
+                        type='checkbox'
+                        name='delete[<?= $model['miniatures'][$i]['_id'] ?>]'
+                        value='<?= $model['miniatures'][$i]['showed'] === 'on' ? 'on' : 'off' ?>'
+                        <?= $model['miniatures'][$i]['showed'] === 'on' ? 'checked' : '' ?>
+                    />
+                    <input class="number-input form-control numerek"
+                        type='number'
+                        name='count[<?= $model['miniatures'][$i]['_id'] ?>]'
+                        value='<?= $model['miniatures'][$i]['count']; ?>'
+                    />
                 </th>
             <?php } ?>
         </tr>
     </table>
-    <input type="submit" value="Zatwierdź zmiany"/>
+    <input class="btn btn-primary" type="submit" value="Zatwierdź zmiany"/>
+    
 </form>

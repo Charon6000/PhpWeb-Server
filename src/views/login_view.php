@@ -11,9 +11,19 @@
     <form method="post" 
         enctype="multipart/form-data" 
         action="">
-        Login: <input type="text" name="login"/><br/>
-        Hasło: <input type="password" name="password"/><br/>
-        <input type="submit" value="Zatwierdź"/>
+        <div class="login-form">
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+                <input id="login" class="form-control" placeholder="Login" type="text" name="login"/>
+                <br/>
+            </div>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
+                <input id="password" class="form-control" placeholder="Hasło" type="password" name="password"/>
+                <br/>
+            </div>
+            <input class="btn btn-success klikacz" type="submit" value="Zatwierdź"/>
+        </div>
     </form>
     <?php
         if(isset($model['feedback']))

@@ -109,7 +109,7 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
-function get_images_from_server($miniatures, $id)
+function get_images_from_server($miniatures, $id, $change = true)
 {
     $images_list = array();
 
@@ -129,22 +129,25 @@ function get_images_from_server($miniatures, $id)
             if(!isset($image['count']))
                 $image['count'] = 1;
 
-            replace_image_in_db($image);
+            if($change)
+            {
+                replace_image_in_db($image);
             
-            // Kiedy to nie właściciel zdjecia
-            if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
-            {
-                continue; 
-            }
-            // Kiedy to właściciel zdjęcia
-            else if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) === 0)
-            {
-                $image['title'] = $image['title'] . " (zdj prywatne)";
-            }
-            // Kiedy nie zalogowany
-            else if(!$image['is_public'] && $id === null)
-            {
-                continue; 
+                // Kiedy to nie właściciel zdjecia
+                if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
+                {
+                    continue; 
+                }
+                // Kiedy to właściciel zdjęcia
+                else if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) === 0)
+                {
+                    $image['title'] = $image['title'] . " (zdj prywatne)";
+                }
+                // Kiedy nie zalogowany
+                else if(!$image['is_public'] && $id === null)
+                {
+                    continue; 
+                }
             }
             array_push($images_list, $image);
         }
