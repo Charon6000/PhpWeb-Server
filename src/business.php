@@ -281,3 +281,64 @@ function get_gallery_search(&$errors, $searchValue)
 
     return $miniatures;
 }
+
+function add_user_to_db($email, $login, $password, $extension)
+{
+    $db =get_db();
+    $password = password_hash($password, PASSWORD_DEFAULT);
+
+        $user = [
+            'email' => $email,
+            'login' => $login,
+            'password' => $password,
+            'photo' => $login . $extension
+        ];
+    return $db->users->insertOne($user);
+}
+
+function get_user_by_login($login)
+{
+    $db =get_db();
+    return $db->users->findOne(['login' => $login]);
+}
+
+function get_user_by_ID($id)
+{
+    $db =get_db();
+    return $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
+}
+
+function hide_images($id = null)
+{
+    $db = get_db();
+    if($id !== null)
+        $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed'=>false]]);
+    else
+        $db->images->updateMany([], ['$set' => ['showed'=>false]]);
+}
+
+function show_image($id)
+{
+    $db = get_db();
+    $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'on']]);
+}
+
+function add_image_to_db($title, $author, $file_name, $is_public)
+{
+    $db =get_db();
+    $image = [
+        'title' => $title,
+        'author' => $author,
+        'filename' => $file_name,
+        'showed' => 'off',
+        'count' => 1,
+        'is_public' => $is_public
+    ];
+    return $db->images->insertOne($image);
+}
+
+function set_image_count($id, $value)
+{
+    $db = get_db();
+    $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
+}

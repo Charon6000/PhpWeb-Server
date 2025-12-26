@@ -3,6 +3,7 @@
 //obsługa logiki biznesowej
 require_once 'business.php';
 
+//algorytm wyszukiwania zdjęć
 function searching(&$model)
 {
     if($_SERVER['REQUEST_METHOD'] === 'GET')
@@ -23,11 +24,13 @@ function searching(&$model)
     return null;
 }
 
+//wywołanie formularza wyszukiwania
 function search(&$model)
 {
     return 'search_view';
 }
 
+//obsługa logiki logowania
 function login(&$model)
 {
     if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -44,8 +47,7 @@ function login(&$model)
                 $login = $_POST['login'];
                 $password = $_POST['password'];
 
-                $db =get_db();
-                $user = $db->users->findOne(['login' => $login]);
+                $user = get_user_by_login($login);
                 if($user === null)
                     array_push($model['errors'], "Użytkownik nie istnieje.<br>");
                 else if(!password_verify($password, $user['password']))
@@ -65,8 +67,7 @@ function login(&$model)
         else
         {
             //jesli zalogowany to pobierz dane uzytkownika
-            $db =get_db();
-            $user = $db->users->findOne(['_id' => $_SESSION['id']]);
+            $user = get_user_by_ID($_SESSION['id']);
             $model['login'] = $user['login'];
             $model['email'] = $user['email'];
             $model['profile_photo'] = 'ProfilesFoto/' . $user['photo'];
@@ -78,8 +79,7 @@ function login(&$model)
     {
         if(isset($_SESSION['id']))
         {
-            $db =get_db();
-            $user = $db->users->findOne(['_id' => $_SESSION['id']]);
+            $user = get_user_by_ID($_SESSION['id']);
 
             $path= 'ProfilesFoto/' . $user['photo'];
             if(is_file($path))
@@ -100,6 +100,7 @@ function login(&$model)
     }
 }
 
+//obsługa logiki wyświetlania galerii zjdęć
 function gallery(&$model)
 {
     //pobranie strony galerii
@@ -134,25 +135,25 @@ function gallery(&$model)
         
         if(count($model['miniatures']) === 0)
         {
-            echo "Brak miniatur.";
-            return;
+            array_push($model['errors'], "Brak miniatur.");
+            return 'gallery_view';
         }
 
         //zapisz tylko te zaznaczone
         if(isset($_POST['showed']))
         {
             //wyzeruj wszystkie zapisane zdjecia
-            $db = get_db();
-            $db->images->updateMany([], ['$set' => ['showed'=>false]]);
+            hide_images();
 
             foreach($_POST['showed'] as $id => $value)
-                $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'on']]);
+                show_image($id);
         }
         
     }
     return 'gallery_view';
 }
 
+//obsługa logiki zapisywania zdjęć
 function upload(&$model)
 {
     if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -163,7 +164,7 @@ function upload(&$model)
             $title = $_POST['tytul'];
             $author = $_POST['autor'];
         }
-        else return;
+        else return 'upload_view';
 
         //zmienne przechowujące błędy i informacje zwrotne
         $model['errors'] = array();
@@ -203,17 +204,9 @@ function upload(&$model)
                 $is_public = true;
 
             //dodanie zdjęcia do bazy danych
-            $db =get_db();
-            $image = [
-                'title' => $title,
-                'author' => $author,
-                'filename' => $file_name,
-                'showed' => 'off',
-                'count' => 1,
-                'is_public' => $is_public
-            ];
-            $text = $db->images->insertOne($image);
+            $text = add_image_to_db($title, $author, $file_name, $is_public);
             
+            //sprawdzenie czy zdjęcie zostało dodane
             if($text->getInsertedCount() === 1)
                 array_push($model['feedback'], "Dodano zdjęcie do bazy danych.");
             else
@@ -223,12 +216,15 @@ function upload(&$model)
     return 'upload_view';
 }
 
+//obsługa logiki koszyka
 function cart(&$model)
 {
+    $model['miniatures'] = array();
+    $model['errors'] = array();
+    $model['feedback'] = array();
+
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
-        $db = get_db();
-
         // aktualizuj bazę danych zgodnie ze zmianami w formularzu
         if(isset($_POST['count']))
         {
@@ -236,23 +232,21 @@ function cart(&$model)
             {
                 if($value < 1)
                     $value = 1;
-                $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
+
+                set_image_count($id, $value);
             }
         }
 
         if(isset($_POST['delete']))
         {
-
             foreach($_POST['delete'] as $id => $value)
             {
-                $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'off']]);
+                hide_images($id);
             }
         }
 
-        echo "Dokonano zmian.";
+        array_push($model['feedback'], "Dokonano zmian.");
     }
-    $model['miniatures'] = array();
-    $model['errors'] = array();
 
     //pobiera zdjecia z serwera
     list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
@@ -260,16 +254,20 @@ function cart(&$model)
     return 'cart_view';
 }
 
+//obsługa logiki rejestracji
 function register(&$model)
 {
+    //jeśli już zalogowany to przekieruj do profilu
     if(isset($_SESSION['id']))
         return 'redirect:login';
 
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
+        //zmienne przechowujące błędy i informacje zwrotne
         $model['errors'] = array();
         $model['feedback'] = array();
 
+        // Walidacja formularza
         if(!isset($_POST['email']) || empty($_POST['email']))
             array_push($model['errors'], "Nie podano emaila.");
         else if(!isset($_POST['login']) || empty($_POST['login']))
@@ -297,22 +295,15 @@ function register(&$model)
         //zapisanie pliku do folderu images jeśli spełnia warunki
         if(count($model['errors']) === 0)
         {
-            $db =get_db();
-            $password = password_hash($password, PASSWORD_DEFAULT);
-
-                $user = [
-                    'email' => $email,
-                    'login' => $login,
-                    'password' => $password,
-                    'photo' => $login . $extension
-                ];
-            $text = $db->users->insertOne($user);
-                
+            $text = add_user_to_db($email, $login, $password, $extension);
+            
+            //sprawdzenie czy użytkwnik został dodany
             if($text->getInsertedCount() === 1)
                 array_push($model['feedback'], "Dodano użytkownika do bazy danych.<br>");
             else
                 array_push($model['errors'], "Nie udało się dodać użytkownika do bazy danych.<br>");
 
+            //sprawdzenie czy miniatura została zapisana
             if(count($model['errors']) === 0 && upload_photo_miniature($photo, 'ProfilesFoto', $login . $extension))
             {
                 array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!<br>");

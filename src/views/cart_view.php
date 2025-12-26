@@ -13,8 +13,12 @@
     <?php
     if(isset($model['miniatures']) && count($model['miniatures']) > 0 && count($model['errors']) === 0)
         draw_cart($model['miniatures']);
-    else if(isset($model['errors']) && count($model['errors']) > 0)
+
+    if(isset($model['errors']) && count($model['errors']) > 0)
         echo implode("<br>",$model['errors']);
+
+    if(isset($model['feedback']) && count($model['feedback']) > 0)
+        echo implode("<br>",$model['feedback']);
     ?>
 </body>
 </html>
