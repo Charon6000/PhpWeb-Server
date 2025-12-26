@@ -25,7 +25,13 @@
 
 </head>
 <body>
-    Wyszukaj: <input type="text" id="search" onkeyup="searchFunction(this.value)"/><br/>
+    <h1>Wyszukaj zdjęcia</h1>
+    <div class="login-form">
+        <div class="input-group">
+            <span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
+            <input class="form-control" type="text" id="search" onkeyup="searchFunction(this.value)"/><br/>
+        </div>
+    </div>
     <div id="searchResults"></div>
 </body>
 </html>
