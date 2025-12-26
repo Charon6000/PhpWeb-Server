@@ -20,12 +20,12 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
     if($file_name === null)
     {
         $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
-        $source_path = '/var/www/dev/src/web/images/' . trim(basename($file['name']));
+        $source_path = '/var/www/dev/src/web/static/images/' . trim(basename($file['name']));
     }
     else
     {
         $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
-        $source_path = '/var/www/dev/src/web/images/' . $file_name;
+        $source_path = '/var/www/dev/src/web/static/images/' . $file_name;
     }
     
     //jeśli nie ma pliku w images, czyli oryginał nie jest zapisany, to biorę z tmp_name
@@ -193,36 +193,6 @@ function get_images_for_cart($miniatures)
         }
     }
     return $images_list;
-}
-
-function draw_cart($miniatures)
-{
-    $rozmiar = 20;
-    echo "<form method='post'>";
-    echo "<table><tr>";
-    for($i = 0; $i<$rozmiar && $i < count($miniatures); $i++)
-    {
-        $image = get_image_from_db($miniatures[$i]);
-
-        if($image !== null && isset($image['showed']) && $image['showed'] === 'on')
-        {
-            echo "<th><a href= images/". $miniatures[$i] . "><img src = miniatures/" . $miniatures[$i] . "></a>";
-            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
-            
-            if(!isset($image['showed'])) 
-            {
-                $image['showed'] = 'off';
-                replace_image_in_db($image);
-            }
-
-            echo "<input name='delete[{$image['_id']}]' type='checkbox'>";
-
-            echo "<input type='number' name='count[{$image['_id']}]' value ='" . $image['count'] . "'>";
-        }
-        echo "</th>";
-    }
-    echo "<input type='submit' value='Usuń zaznaczone z zapamiętanych' />";
-    echo "</tr></table></form>";
 }
 
 // pobierz bazę danych

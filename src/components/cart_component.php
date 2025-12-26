@@ -4,8 +4,8 @@
         <tr>
             <?php foreach($model['miniatures'] as $miniature) { ?>
                 <th>
-                    <a href="images/<?= $miniature['filename'] ?>">
-                        <img src='miniatures/<?= $miniature['filename']; ?>'/>
+                    <a href="static/images/<?= $miniature['filename'] ?>">
+                        <img src='static/miniatures/<?= $miniature['filename']; ?>'/>
                     </a>
                     <br/>
                     <b><?php echo $miniature['title'] . " - " . $miniature['author'] ?></b>

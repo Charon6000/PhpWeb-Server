@@ -19,7 +19,7 @@ function searching(&$model)
         if(count($errors) ===0)
         {
             $model['miniatures'] = get_images_for_gallery($miniatures);
-            include_once 'views/gallery_component.php';
+            include_once 'components/gallery_component.php';
         }
     }
     return null;
@@ -71,7 +71,7 @@ function login(&$model)
             $user = get_user_by_ID($_SESSION['id']);
             $model['login'] = $user['login'];
             $model['email'] = $user['email'];
-            $model['profile_photo'] = 'ProfilesFoto/' . $user['photo'];
+            $model['profile_photo'] = 'static/ProfilesFoto/' . $user['photo'];
             return 'logged_view';
         }
         
@@ -82,7 +82,7 @@ function login(&$model)
         {
             $user = get_user_by_ID($_SESSION['id']);
 
-            $path= 'ProfilesFoto/' . $user['photo'];
+            $path= 'static/ProfilesFoto/' . $user['photo'];
             if(is_file($path))
                 $model['profile_photo'] = $path;
             $model['login'] = $user['login'];
@@ -145,7 +145,7 @@ function gallery(&$model)
     }
     
     //pobiera zdjecia z serwera
-    $model['miniatures'] = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    $model['miniatures'] = load_images("static/miniatures/", $model['miniatures'], $model['errors']);
     
     if(count($model['miniatures']) === 0)
     {
@@ -193,9 +193,9 @@ function upload(&$model)
         {
             $file_name = $title . '-' . $author . $extension;
 
-            array_push($model['errors'], upload_photo($file, 'images', $file_name));
+            array_push($model['errors'], upload_photo($file, 'static/images', $file_name));
             
-            if(upload_photo_miniature($file, 'miniatures', $file_name))
+            if(upload_photo_miniature($file, 'static/miniatures', $file_name))
                 array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!");
             else
                 array_push($model['errors'], "Nie udało się zapisać miniatury!");
@@ -258,7 +258,7 @@ function cart(&$model)
     }
 
     //pobiera zdjecia z serwera
-    $model['miniatures'] = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    $model['miniatures'] = load_images("static/miniatures/", $model['miniatures'], $model['errors']);
     
     // pobranie wiadomośco o zdjęciach z bazy danych
     if(count($model['miniatures']) === 0)
@@ -319,7 +319,7 @@ function register(&$model)
                 array_push($model['errors'], "Nie udało się dodać użytkownika do bazy danych.<br>");
 
             //sprawdzenie czy miniatura została zapisana
-            if(count($model['errors']) === 0 && upload_photo_miniature($photo, 'ProfilesFoto', $login . $extension))
+            if(count($model['errors']) === 0 && upload_photo_miniature($photo, 'static/ProfilesFoto', $login . $extension))
             {
                 array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!<br>");
                 return 'redirect:login';
