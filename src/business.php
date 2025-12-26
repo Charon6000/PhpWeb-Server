@@ -163,46 +163,16 @@ function get_images_for_gallery($miniatures, $page, $size)
     return $images_list;
 }
 
-function get_images_for_cart($miniatures, $id)
+function get_images_for_cart($miniatures)
 {
     $images_list = array();
 
-    for($i = 0; $i<count($miniatures); $i++)
+    foreach($miniatures as $image)
     {
-        $image = get_image_from_db($miniatures[$i]);
-
-        if($image !== null && isset($image['showed']) && $image['showed'] === 'on')
-        {
-            //walidacja zdjecia
-            if(!isset($image['is_public']))
-                $image['is_public'] = false;
-
-            if(!isset($image['showed'])) 
-                $image['showed'] = 'off';
-
-            if(!isset($image['count']))
-                $image['count'] = 1;
-            
-            replace_image_in_db($image);
-            
-            // Kiedy to nie właściciel zdjecia
-            if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
-            {
-                continue; 
-            }
-            // Kiedy to właściciel zdjęcia
-            else if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) === 0)
-            {
-                $image['title'] = $image['title'] . " (zdj prywatne)";
-            }
-            // Kiedy nie zalogowany
-            else if(!$image['is_public'] && $id === null)
-            {
-                continue; 
-            }
+        if(isset($image['showed']) && $image['showed'] === 'on')
             array_push($images_list, $image);
-        }
     }
+
     return $images_list;
 }
 

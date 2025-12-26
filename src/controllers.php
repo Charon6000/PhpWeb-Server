@@ -276,8 +276,10 @@ function cart(&$model)
     else
     {
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $model['miniatures'] = get_images_for_cart($model['miniatures'], $id);
+        $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
     };
+
+    $model['miniatures'] = get_images_for_cart($model['miniatures']);
 
     return 'cart_view';
 }
