@@ -325,3 +325,8 @@ function set_image_count($id, $value)
     $db = get_db();
     $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
 }
+
+function get_max_pages($images_count, $size)
+{
+    return ceil($images_count / $size);
+}

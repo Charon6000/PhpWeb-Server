@@ -20,6 +20,8 @@ function searching(&$model)
         {
             $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
             $model['miniatures'] = get_images_from_server($miniatures, $id);
+            if(isset($_GET['rozmiar']))
+                $model['miniatures'] = get_images_for_gallery($model['miniatures'], 1, (int)$_GET['rozmiar']);
             include_once 'components/gallery_component.php';
         }
     }
@@ -107,19 +109,21 @@ function login(&$model)
 function gallery(&$model)
 {
     //rozmiar galerii
-    $model['rozmiar'] = 4;
+    $model['rozmiar'] = 5;
 
     //pobranie strony galerii
-    if(!isset($_COOKIE['strona']))
-        $model['strona'] = 1;
-    else
+    if(isset($_GET['strona']))
+        $model['strona'] = (int)$_GET['strona'];
+    else if(isset($_COOKIE['strona']))
         $model['strona'] = (int)$_COOKIE['strona'];
+    else
+        $model['strona'] = 1;
 
     $model['miniatures'] = array();
     $model['errors'] = array();
     $model['feedback'] = array();
     
-    if($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['next']))
+    if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
 
         // //pobierz wyświetlane zdjecia
@@ -155,11 +159,12 @@ function gallery(&$model)
 
         //pobranie zdjęć z serwera i sprawdzenie uprawnień
         $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
+        $model['miniatures_count'] = count($model['miniatures']);
     }
 
-    if(isset($_POST['next']) && $_POST['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
+    if(isset($_GET['next']) && $_GET['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
         $model['strona'] +=1;
-    elseif(isset($_POST['next']) && $_POST['next'] === "<" && $model['strona'] > 1)
+    elseif(isset($_GET['next']) && $_GET['next'] === "<" && $model['strona'] > 1)
         $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
 
     setcookie('strona', $model['strona'], time() +3600,'/');

@@ -1,9 +1,8 @@
 <form method='post'>
-    <input type="submit" value="Zatwierdź zmiany"/>
-    <table>
-        <tr>
-            <?php foreach($model['miniatures'] as $miniature) { ?>
-                <th>
+    <table class="table table-bordered table-striped">
+        <tr class="row">
+            <?php foreach($model['miniatures'] as $i => $miniature) { ?>
+                <th class="thumbnail col-md-2.5">
                     <a href="static/images/<?= $miniature['filename'] ?>">
                         <img src='static/miniatures/<?= $miniature['filename']; ?>'/>
                     </a>
@@ -16,5 +15,5 @@
             <?php } ?>
         </tr>
     </table>
-
+    <input type="submit" value="Zatwierdź zmiany"/>
 </form>

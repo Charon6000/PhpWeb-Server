@@ -17,7 +17,7 @@
                 xhttp.onload = function() {
                     document.getElementById("searchResults").innerHTML = this.responseText;
                 }
-                xhttp.open("GET", "?action=searching&searchValue=" + searchValue);
+                xhttp.open("GET", "/searching&searchValue=" + searchValue + "&rozmiar=5");
                 xhttp.send();
             }
         }
