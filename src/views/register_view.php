@@ -8,15 +8,38 @@
     <link rel="stylesheet" href="../static/style.css">
 </head>
 <body>
-    <form method="post" 
-        enctype="multipart/form-data" 
-        action="">
-        Email: <input type="text" name="email"/><br/>
-        Login: <input type="text" name="login"/><br/>
-        Hasło: <input type="password" name="password"/><br/>
-        Potwierdź hasło: <input type="password" name="repeated_password"/><br/>
-        Zdjęcie profilowe<input type="file" name="photo"/><br/>
-        <input type="submit" value="Zatwierdź"/>
+    <form method="post"
+        enctype="multipart/form-data">
+        <h1>Rejestracja</h1>
+        <br/>
+        <div class="login-form">
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
+                <input class="form-control" type="text" name="email"/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+                <input class="form-control" type="text" name="login"/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
+                <input class="form-control" type="password" name="password"/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
+                <input class="form-control" type="password" name="repeated_password"/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-picture"></i></span>
+                <input class="form-control" type="file" name="photo"/>
+            </div>
+            <br/>
+        </div>
+        <input class="btn btn-success" type="submit" value="Zatwierdź"/>
     </form>
 
     <?php

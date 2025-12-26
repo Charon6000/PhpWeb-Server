@@ -9,7 +9,8 @@
 </head>
 <body>
     <form method="get">
-            <img class='img-circle' src=<?= $model['profile_photo'] ?? " " ?> <br/>
+            <br/>
+            <img class='img-rounded' src=<?= $model['profile_photo'] ?? " " ?> <br/>
             <h1><?= ($model['login']??" ") ?></h1>
             <p><?= ($model['email']??" ") ?></p>
             <input class="btn btn-danger" name="logout" type="submit" value="Wyloguj"/><br/>

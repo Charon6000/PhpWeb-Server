@@ -8,21 +8,21 @@
     <link rel="stylesheet" href="../static/style.css">
 </head>
 <body>
-    <form method="post" 
-        enctype="multipart/form-data" 
-        action="">
+    <form method="post">
+        <h1>Logowanie</h1>
+        <br/>
         <div class="login-form">
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
                 <input id="login" class="form-control" placeholder="Login" type="text" name="login"/>
-                <br/>
             </div>
+            <br/>
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
                 <input id="password" class="form-control" placeholder="Hasło" type="password" name="password"/>
-                <br/>
             </div>
-            <input class="btn btn-success klikacz" type="submit" value="Zatwierdź"/>
+            <br/>
+            <input class="btn btn-primary klikacz" type="submit" value="Zatwierdź"/>
         </div>
     </form>
     <?php

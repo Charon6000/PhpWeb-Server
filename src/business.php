@@ -66,7 +66,7 @@ function check_format(&$errors, $file)
 {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $file_name = $file['tmp_name'];
-    if($file_name !== "" && isset($finfo))
+    if(!empty($file_name) && isset($finfo))
     {
         $mime_type = finfo_file($finfo, $file_name);
         if($mime_type === 'image/jpeg')

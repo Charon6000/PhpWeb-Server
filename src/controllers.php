@@ -313,8 +313,11 @@ function register(&$model)
             array_push($model['errors'], "Nie podano potwierdzenia hasła.");
         else if(strcmp($_POST['password'], $_POST['repeated_password']) !== 0)
             array_push($model['errors'], "Hasła nie są zgodne.");
-        else if(!isset($_FILES['photo']) || empty($_FILES['photo']))
-            array_push($model['errors'], "Nie podano zdjęcia profilowego.");
+        else if(!isset($_FILES['photo']) || $_FILES['photo']['error'] === UPLOAD_ERR_NO_FILE)
+            array_push($model['errors'], "Nie podano zdjęcia profilowego lub wystąpił błąd podczas uploadu.");
+
+        if(count($model['errors']) > 0)
+            return 'register_view';
 
         $photo = $_FILES['photo'];
         $email = $_POST['email'];
