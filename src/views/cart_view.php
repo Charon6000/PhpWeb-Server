@@ -12,7 +12,7 @@
     </div>
     <?php
     if(isset($model['miniatures']) && count($model['miniatures']) > 0 && count($model['errors']) === 0)
-        draw_cart($model['miniatures']);
+        include 'cart_component.php';
 
     if(isset($model['errors']) && count($model['errors']) > 0)
         echo implode("<br>",$model['errors']);

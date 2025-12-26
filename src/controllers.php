@@ -18,7 +18,8 @@ function searching(&$model)
 
         if(count($errors) ===0)
         {
-            draw_gallery(10, 0 ,$miniatures);
+            $model['miniatures'] = get_images_for_gallery($miniatures);
+            include_once 'views/gallery_component.php';
         }
     }
     return null;
@@ -125,31 +126,37 @@ function gallery(&$model)
         $model['rozmiar'] = 10;
     setcookie('rozmiar', $model['rozmiar'], time()+3600);
 
+    $model['miniatures'] = array();
+    $model['errors'] = array();
+    $model['feedback'] = array();
+    
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
-        $model['miniatures'] = array();
-        $model['errors'] = array();
-
-        //pobiera zdjecia z serwera
-        list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
-        
-        if(count($model['miniatures']) === 0)
-        {
-            array_push($model['errors'], "Brak miniatur.");
-            return 'gallery_view';
-        }
-
-        //zapisz tylko te zaznaczone
-        if(isset($_POST['showed']))
-        {
-            //wyzeruj wszystkie zapisane zdjecia
+        //wyzeruj wszystkie zapisane zdjecia
             hide_images();
 
+        //pokaż tylko zaznaczone zdjęcia
+        if(isset($_POST['showed']))
+        {         
+            //ustaw zaznaczone jako widoczne
             foreach($_POST['showed'] as $id => $value)
-                show_image($id);
+                set_image($id);
         }
-        
     }
+    
+    //pobiera zdjecia z serwera
+    $model['miniatures'] = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    
+    if(count($model['miniatures']) === 0)
+    {
+        array_push($model['errors'], "Brak miniatur.");
+        return 'gallery_view';
+    }
+    else
+    {
+        $model['miniatures'] = get_images_for_gallery($model['miniatures']);
+    }
+
     return 'gallery_view';
 }
 
@@ -237,19 +244,27 @@ function cart(&$model)
             }
         }
 
+        //wyzeruj wszystkie zapisane zdjecia
+            hide_images();
+
         if(isset($_POST['delete']))
         {
+            //ustaw zaznaczone jako widoczne
             foreach($_POST['delete'] as $id => $value)
-            {
-                hide_images($id);
-            }
+                set_image($id);
         }
 
         array_push($model['feedback'], "Dokonano zmian.");
     }
 
     //pobiera zdjecia z serwera
-    list($model['miniatures'], $model['errors']) = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    $model['miniatures'] = load_images("miniatures/", $model['miniatures'], $model['errors']);
+    
+    // pobranie wiadomośco o zdjęciach z bazy danych
+    if(count($model['miniatures']) === 0)
+        array_push($model['errors'], "Brak miniatur.");
+    else
+        $model['miniatures'] = get_images_for_cart($model['miniatures']);
 
     return 'cart_view';
 }

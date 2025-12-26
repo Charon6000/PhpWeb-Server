@@ -6,20 +6,15 @@
     <title>Miniatures gallery</title>
 </head>
 <body>
-    <form method="post"
-        enctype="multipart/form-data" 
-        action="">
-        <input type="submit" value="<" name="next"/>
-        <input type="submit" value=">" name="next"/>
-        Ile zdjęć Pan sobie życzy?
-        <input type="number" name="rozmiar"/>
-        <input type="submit" value="Zatwierdź"/>
-    </form>
     <?php
-    if(isset($model['miniatures']) && count($model['miniatures'])>0 && isset($model['rozmiar']) && isset($model['strona']) && count($model['errors'])===0)
-        draw_gallery($model['rozmiar'], $model['strona'] ,$model['miniatures']);
-    else if(isset($model['errors']) && count($model['errors'])!==0)
-        echo implode("<br>", $model['errors']);
+        if(isset($model['miniatures']) && count($model['miniatures'])>0  && count($model['errors'])===0)
+            include 'gallery_component.php';
+        
+        if(isset($model['errors']) && count($model['errors'])>0)
+            echo implode("<br>", $model['errors']);
+
+        if(isset($model['feedback']) && count($model['feedback']) > 0)
+            echo implode("<br>",$model['feedback']);
     ?>
 </body>
 </html>

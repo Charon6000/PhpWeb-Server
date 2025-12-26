@@ -89,7 +89,7 @@ function check_image_size(&$errors, $file)
         array_push($errors, 'Nie podano pliku');
 }
 
-function load_images($dir, $miniatures, $errors)
+function load_images($dir, $miniatures, &$errors)
 {
     if(is_dir($dir))
     {
@@ -106,36 +106,34 @@ function load_images($dir, $miniatures, $errors)
     }
     else
         array_push($errors, "Nie znaleziono folderu: " . $dir);
-    return [$miniatures, $errors];
+    return $miniatures;
 }
 
-function draw_gallery($rozmiar, $strona, $miniatures)
+function get_images_for_gallery($miniatures)
 {
-    echo "<form method='post'>";
-    echo "<table><tr>";
-    for($i = 0; $i<$rozmiar && $i + $strona < count($miniatures); $i++)
+    $images_list = array();
+
+    for($i = 0; $i<count($miniatures); $i++)
     {
-        $image = get_image_from_db($miniatures[$i + $strona]);
+        $image = get_image_from_db($miniatures[$i]);
 
         if($image !== null)
         {
             //walidacja zdjecia
             if(!isset($image['is_public']))
-            {
                 $image['is_public'] = false;
-                replace_image_in_db($image);
-            }
 
             if(!isset($image['showed'])) 
-            {
                 $image['showed'] = 'off';
-                replace_image_in_db($image);
-            }
+
+            if(!isset($image['count']))
+                $image['count'] = 1;
+
+            replace_image_in_db($image);
             
             // Kiedy to nie właściciel zdjecia
             if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) !== 0)
             {
-                $rozmiar +=1;
                 continue; 
             }
             // Kiedy to właściciel zdjęcia
@@ -146,24 +144,55 @@ function draw_gallery($rozmiar, $strona, $miniatures)
             // Kiedy nie zalogowany
             else if(!$image['is_public'] && !isset($_SESSION['id']))
             {
-                $rozmiar += 1;
                 continue; 
             }
-
-            echo "<th><a href= images/". $miniatures[$i + $strona] . "><img src = miniatures/" . $miniatures[$i + $strona] . "></a>";
-            echo "<br/><b>" . $image['title'] . " - " . $image['author'] . "</b><br/>";
-            
-            
-
-            if($image['showed'] === 'on')
-                echo "<input name='showed[{$image['_id']}]' checked type='checkbox'>";
-            else
-                echo "<input name='showed[{$image['_id']}]' type='checkbox'>";
+            array_push($images_list, $image);
         }
-        echo "</th>";
     }
-    echo "<input type='submit' value='Zapamiętaj zmiany' />";
-    echo "</tr></table></form>";
+    return $images_list;
+}
+
+function get_images_for_cart($miniatures)
+{
+    $images_list = array();
+
+    for($i = 0; $i<count($miniatures); $i++)
+    {
+        $image = get_image_from_db($miniatures[$i]);
+
+        if($image !== null && isset($image['showed']) && $image['showed'] === 'on')
+        {
+            //walidacja zdjecia
+            if(!isset($image['is_public']))
+                $image['is_public'] = false;
+
+            if(!isset($image['showed'])) 
+                $image['showed'] = 'off';
+
+            if(!isset($image['count']))
+                $image['count'] = 1;
+            
+            replace_image_in_db($image);
+            
+            // Kiedy to nie właściciel zdjecia
+            if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) !== 0)
+            {
+                continue; 
+            }
+            // Kiedy to właściciel zdjęcia
+            else if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) === 0)
+            {
+                $image['title'] = $image['title'] . " (zdj prywatne)";
+            }
+            // Kiedy nie zalogowany
+            else if(!$image['is_public'] && !isset($_SESSION['id']))
+            {
+                continue; 
+            }
+            array_push($images_list, $image);
+        }
+    }
+    return $images_list;
 }
 
 function draw_cart($miniatures)
@@ -187,12 +216,6 @@ function draw_cart($miniatures)
             }
 
             echo "<input name='delete[{$image['_id']}]' type='checkbox'>";
-
-            if(!isset($image['count']))
-            {
-                $image['count'] = 1;
-                replace_image_in_db($image);
-            }
 
             echo "<input type='number' name='count[{$image['_id']}]' value ='" . $image['count'] . "'>";
         }
@@ -308,19 +331,16 @@ function get_user_by_ID($id)
     return $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
 }
 
-function hide_images($id = null)
+function hide_images()
 {
     $db = get_db();
-    if($id !== null)
-        $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed'=>false]]);
-    else
-        $db->images->updateMany([], ['$set' => ['showed'=>false]]);
+    $db->images->updateMany([], ['$set' => ['showed'=>'off']]);
 }
 
-function show_image($id)
+function set_image($id, $value = 'on')
 {
     $db = get_db();
-    $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => 'on']]);
+    $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => $value]]);
 }
 
 function add_image_to_db($title, $author, $file_name, $is_public)
