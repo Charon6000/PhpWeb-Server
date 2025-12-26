@@ -9,21 +9,47 @@
 </head>
 <body>
     <form method="post" 
-        enctype="multipart/form-data" 
-        action="">
-        <input type="file" name="zdjecie"/><br/>
-        Tytuł: <input type="text" name="tytul"/><br/>
-        Autor: <input type="text" name="autor" value= "<?= isset($_SESSION['id']) ? get_user_login_by_ID($_SESSION['id']) : ""?>" /><br/>
-        <?php
-        if(isset($_SESSION['id']))
-        {
-            echo "<label>Publiczne</label>";
-            echo "<input type='radio' name='is_public' value ='public' checked /><br/>";
-            echo "<label>Prywatne</label>";
-            echo "<input type='radio' name='is_public' value ='private'/><br/>";
-        }
-        ?>
-        <input type="submit" value="Zatwierdź"/>
+        enctype="multipart/form-data" >
+        <h1>Prześlij zdjęcie</h1>
+        <div class="login-form">
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-picture"></i></span>
+                <input class="form-control" type="file" name="zdjecie"/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-pencil"></i></span>
+                <input class="form-control" placeholder="Tytuł" type="text" name="tytul"/><br/>
+            </div>
+            <br/>
+            <div class="input-group">
+                <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+                <input 
+                    class="form-control" 
+                    placeholder="Login" 
+                    type="text" 
+                    name="autor" 
+                    value= "<?= isset($_SESSION['id']) ? get_user_login_by_ID($_SESSION['id']) : ""?>" 
+                />
+            </div>
+            <br/>
+            <?php
+            if(isset($_SESSION['id'])){ ?>
+            <div class="radio">
+                <label>
+                    <input type='radio' name='is_public' value ='public' checked />
+                    Publiczne
+                </label>
+            </div>
+            <div class="radio">
+                <label>
+                    <input type='radio' name='is_public' value ='private' checked />
+                    Prywatne
+                </label>
+            </div>
+            <?php } ?>
+            <input class="btn btn-info" type="submit" value="Zatwierdź"/>
+        </div>
     </form>
     <?php
     if(isset($model['feedback']) && count($model['feedback']) > 0)

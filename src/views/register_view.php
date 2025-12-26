@@ -15,22 +15,22 @@
         <div class="login-form">
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
-                <input class="form-control" type="text" name="email"/>
+                <input placeholder="Email" class="form-control" type="text" name="email"/>
             </div>
             <br/>
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
-                <input class="form-control" type="text" name="login"/>
+                <input placeholder="Login" class="form-control" type="text" name="login"/>
             </div>
             <br/>
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
-                <input class="form-control" type="password" name="password"/>
+                <input placeholder="Hasło" class="form-control" type="password" name="password"/>
             </div>
             <br/>
             <div class="input-group">
                 <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
-                <input class="form-control" type="password" name="repeated_password"/>
+                <input placeholder="Powtórz hasło" class="form-control" type="password" name="repeated_password"/>
             </div>
             <br/>
             <div class="input-group">
