@@ -18,7 +18,8 @@ function searching(&$model)
 
         if(count($errors) ===0)
         {
-            $model['miniatures'] = get_images_for_gallery($miniatures);
+            $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
+            $model['miniatures'] = get_images_for_gallery($miniatures, $id);
             include_once 'components/gallery_component.php';
         }
     }
@@ -154,7 +155,8 @@ function gallery(&$model)
     }
     else
     {
-        $model['miniatures'] = get_images_for_gallery($model['miniatures']);
+        $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
+        $model['miniatures'] = get_images_for_gallery($model['miniatures'], $id);
     }
 
     return 'gallery_view';
@@ -264,7 +266,10 @@ function cart(&$model)
     if(count($model['miniatures']) === 0)
         array_push($model['errors'], "Brak miniatur.");
     else
-        $model['miniatures'] = get_images_for_cart($model['miniatures']);
+    {
+        $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
+        $model['miniatures'] = get_images_for_cart($model['miniatures'], $id);
+    };
 
     return 'cart_view';
 }

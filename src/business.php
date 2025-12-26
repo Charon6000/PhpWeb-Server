@@ -109,7 +109,7 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
-function get_images_for_gallery($miniatures)
+function get_images_for_gallery($miniatures, $id)
 {
     $images_list = array();
 
@@ -132,17 +132,17 @@ function get_images_for_gallery($miniatures)
             replace_image_in_db($image);
             
             // Kiedy to nie właściciel zdjecia
-            if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) !== 0)
+            if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
             {
                 continue; 
             }
             // Kiedy to właściciel zdjęcia
-            else if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) === 0)
+            else if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) === 0)
             {
                 $image['title'] = $image['title'] . " (zdj prywatne)";
             }
             // Kiedy nie zalogowany
-            else if(!$image['is_public'] && !isset($_SESSION['id']))
+            else if(!$image['is_public'] && $id === null)
             {
                 continue; 
             }
@@ -152,7 +152,7 @@ function get_images_for_gallery($miniatures)
     return $images_list;
 }
 
-function get_images_for_cart($miniatures)
+function get_images_for_cart($miniatures, $id)
 {
     $images_list = array();
 
@@ -175,17 +175,17 @@ function get_images_for_cart($miniatures)
             replace_image_in_db($image);
             
             // Kiedy to nie właściciel zdjecia
-            if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) !== 0)
+            if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
             {
                 continue; 
             }
             // Kiedy to właściciel zdjęcia
-            else if(!$image['is_public'] && isset($_SESSION['id']) && strcmp($image['author'], get_user_login_by_ID($_SESSION['id'])) === 0)
+            else if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) === 0)
             {
                 $image['title'] = $image['title'] . " (zdj prywatne)";
             }
             // Kiedy nie zalogowany
-            else if(!$image['is_public'] && !isset($_SESSION['id']))
+            else if(!$image['is_public'] && $id === null)
             {
                 continue; 
             }
