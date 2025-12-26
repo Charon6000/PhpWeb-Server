@@ -19,7 +19,7 @@ function searching(&$model)
         if(count($errors) ===0)
         {
             $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-            $model['miniatures'] = get_images_for_gallery($miniatures, $id);
+            $model['miniatures'] = get_images_from_server($miniatures, $id);
             include_once 'components/gallery_component.php';
         }
     }
@@ -94,6 +94,7 @@ function login(&$model)
                 session_destroy();
                 session_unset();
                 $model['feedback'] = "<p>Pomyślnie wylogowano</p>";
+                hide_images();
                 return 'login_view';
             }
             return 'logged_view';
@@ -105,36 +106,30 @@ function login(&$model)
 //obsługa logiki wyświetlania galerii zjdęć
 function gallery(&$model)
 {
+    //rozmiar galerii
+    $model['rozmiar'] = 4;
+
     //pobranie strony galerii
     if(!isset($_COOKIE['strona']))
-        $model['strona'] = 0;
+        $model['strona'] = 1;
     else
         $model['strona'] = (int)$_COOKIE['strona'];
-
-    if(isset($_POST['next']) && $_POST['next'] === ">")
-        $model['strona'] +=1;
-    elseif(isset($_POST['next']) && $_POST['next'] === "<")
-        $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
-
-    setcookie('strona', $model['strona'], time() +3600,'/');
-
-    //pobranie rozmiaru galerii
-    if(isset($_POST['rozmiar']) && $_POST['rozmiar']>0)
-        $model['rozmiar'] = $_POST['rozmiar'];
-    elseif(isset($_COOKIE['rozmiar']))
-        $model['rozmiar'] = (int)$_COOKIE['rozmiar'];
-    else
-        $model['rozmiar'] = 10;
-    setcookie('rozmiar', $model['rozmiar'], time()+3600);
 
     $model['miniatures'] = array();
     $model['errors'] = array();
     $model['feedback'] = array();
     
-    if($_SERVER['REQUEST_METHOD'] === 'POST')
+    if($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['next']))
     {
-        //wyzeruj wszystkie zapisane zdjecia
-            hide_images();
+
+        // //pobierz wyświetlane zdjecia
+        $images = array();
+        $images = load_images("static/miniatures/", $images, $model['errors']);
+        $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
+        $images = get_images_from_server($images, $id);
+
+        //ukryj wyświetlane zdjecia
+        hide_images(get_images_for_gallery($images, $model['strona'], $model['rozmiar']));
 
         //pokaż tylko zaznaczone zdjęcia
         if(isset($_POST['showed']))
@@ -148,6 +143,7 @@ function gallery(&$model)
     //pobiera zdjecia z serwera
     $model['miniatures'] = load_images("static/miniatures/", $model['miniatures'], $model['errors']);
     
+    // sprawdzeni czy są jakieś miniatury
     if(count($model['miniatures']) === 0)
     {
         array_push($model['errors'], "Brak miniatur.");
@@ -156,8 +152,20 @@ function gallery(&$model)
     else
     {
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $model['miniatures'] = get_images_for_gallery($model['miniatures'], $id);
+
+        //pobranie zdjęć z serwera i sprawdzenie uprawnień
+        $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
     }
+
+    if(isset($_POST['next']) && $_POST['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
+        $model['strona'] +=1;
+    elseif(isset($_POST['next']) && $_POST['next'] === "<" && $model['strona'] > 1)
+        $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
+
+    setcookie('strona', $model['strona'], time() +3600,'/');
+
+    // pobranie zdjęć do wyświetlenia na stronie
+    $model['miniatures'] = get_images_for_gallery($model['miniatures'], $model['strona'], $model['rozmiar']);
 
     return 'gallery_view';
 }

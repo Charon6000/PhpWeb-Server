@@ -109,7 +109,7 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
-function get_images_for_gallery($miniatures, $id)
+function get_images_from_server($miniatures, $id)
 {
     $images_list = array();
 
@@ -149,6 +149,17 @@ function get_images_for_gallery($miniatures, $id)
             array_push($images_list, $image);
         }
     }
+    return $images_list;
+}
+
+function get_images_for_gallery($miniatures, $page, $size)
+{
+    $images_list = array();
+    for($i = ($page-1)*$size; $i < count($miniatures) && $i < $page * $size; $i++)
+    {
+        array_push($images_list, $miniatures[$i]);
+    }
+
     return $images_list;
 }
 
@@ -301,10 +312,22 @@ function get_user_by_ID($id)
     return $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
 }
 
-function hide_images()
+function hide_images($images = null)
 {
-    $db = get_db();
-    $db->images->updateMany([], ['$set' => ['showed'=>'off']]);
+    if($images !== null)
+    {
+        foreach($images as $image)
+        {
+            $image['showed'] = 'off';
+            $image['count'] = 1;
+            replace_image_in_db($image);
+        }
+    }
+    else
+    {
+        $db = get_db();
+        $db->images->updateMany([], ['$set' => ['showed'=>'off']]);
+    }
 }
 
 function set_image($id, $value = 'on')
