@@ -38,7 +38,7 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
     //pobieram rozmiar oryginału
     list($width, $height) = getimagesize($source_path);
 
-    //puste zdj które potem nadpiszę
+    //puste zdj które potem nadpiszę o wybranym formacie
     $thumb = imagecreatetruecolor(200, 125);
 
     //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)

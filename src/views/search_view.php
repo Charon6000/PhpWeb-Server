@@ -7,16 +7,20 @@
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="../static/style.css">
     <script>
+        //funkcja wysyłająca zapytanie GET do serwera
         function searchFunction(searchValue) {
             if(searchValue.length === 0) {
+                // jeżeli nic nie wpisane, nic nie wyświetlaj
                 document.getElementById("searchResults").innerHTML = "";
                 return;
             }
             else{
                 const xhttp = new XMLHttpRequest();
                 xhttp.onload = function() {
+                    //wypisz odpowiedź w divie searchResults
                     document.getElementById("searchResults").innerHTML = this.responseText;
                 }
+                // wyślij zapytanie z wartością rozmiaru wyniku i wyszukiwania
                 xhttp.open("GET", "/searching&searchValue=" + searchValue + "&rozmiar=5");
                 xhttp.send();
             }
