@@ -1,6 +1,7 @@
 <form method='post'>
     <table class="table table-borderless">
         <tr>
+            <!-- Wyświetl miniatury wyszukiwania -->
             <?php for($i=0; $i<count($model['miniatures']); $i++) { 
 
                 if($i % 5 === 0 && $i !== 0) { 
