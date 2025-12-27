@@ -124,6 +124,25 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
+function image_on_server($dir, $miniature)
+{
+    // sprawdzam czy folder istnieje
+    if(is_dir($dir))
+    {
+        // otwieram folder
+        if($dh = opendir($dir))
+        {
+            // dodaje pliki do tablicy jesli to możliwe
+            while (($file = readdir($dh)) != false)
+            {
+                if(is_file($dir . $miniature))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
 // z podanych zdjęć znajdź te które są w bazie danych
 function get_images_from_db($miniatures, $id, $change = true)
 {
@@ -167,6 +186,8 @@ function get_images_from_db($miniatures, $id, $change = true)
                     continue; 
                 }
                 else if(preg_match('/\s/', $image['title']) || preg_match('/\s/', $image['author']))
+                    continue;
+                else if(!image_on_server("static/images/", $image['filename']) || !image_on_server("static/miniatures/", $image['filename']))
                     continue;
 
             }
