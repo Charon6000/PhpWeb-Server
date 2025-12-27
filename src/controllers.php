@@ -162,10 +162,14 @@ function gallery(&$model)
         $model['miniatures_count'] = count($model['miniatures']);
     }
 
-    if(isset($_GET['next']) && $_GET['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
-        $model['strona'] +=1;
-    elseif(isset($_GET['next']) && $_GET['next'] === "<" && $model['strona'] > 1)
-        $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
+    if($_SERVER['REQUEST_METHOD'] === 'GET')
+    {
+        if(isset($_GET['next']) && $_GET['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
+            $model['strona'] +=1;
+        elseif(isset($_GET['next']) && $_GET['next'] === "<" && $model['strona'] > 1)
+            $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
+    }
+    
 
     setcookie('strona', $model['strona'], time() +3600,'/');
 

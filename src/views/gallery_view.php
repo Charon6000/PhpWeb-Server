@@ -22,7 +22,6 @@
         
         <input class="btn btn-primary" type="submit" value="Zatwierdź zmiany"/>
         <br/>
-
         <ul class="pagination">
             <li><a href="?next=<">Previous</a></li>
             <?php
