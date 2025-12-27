@@ -8,8 +8,6 @@ function upload_photo($file, $folderName, $file_name=null)
     else
         $upload_dir = __DIR__ .'/web/' . $folderName . '/' . $file_name;
 
-    echo $upload_dir;
-
     // przenieś zdjęcie do serwera
     $tmp_path = $file['tmp_name'];
     if(move_uploaded_file($tmp_path, $upload_dir))
