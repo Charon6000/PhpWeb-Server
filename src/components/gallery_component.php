@@ -6,6 +6,7 @@
                     <img 
                     class="img-fluid img-rounded"
                     src='static/miniatures/<?= $miniature['filename']; ?>'
+                    alt="Nie udało się wczytać pliku."
                     />
                 </a>
                 <br/>

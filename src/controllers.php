@@ -20,6 +20,7 @@ function searching(&$model)
         {
             $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
             $model['miniatures'] = get_images_from_server($miniatures, $id);
+
             if(isset($_GET['rozmiar']))
                 $model['miniatures'] = get_images_for_gallery($model['miniatures'], 1, (int)$_GET['rozmiar']);
             include_once 'components/gallery_component.php';
@@ -37,11 +38,12 @@ function search(&$model)
 //obsługa logiki logowania
 function login(&$model)
 {
+    $model['errors'] = array();
+
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
         if(!isset($_SESSION['id']))
         {
-            $model['errors'] = array();
             if(!isset($_POST['login']))
                 array_push($model['errors'], "Nie podano loginu.");
             elseif(!isset($_POST['password']))
@@ -52,6 +54,7 @@ function login(&$model)
                 $password = $_POST['password'];
 
                 $user = get_user_by_login($login);
+
                 if($user === null)
                     array_push($model['errors'], "Użytkownik nie istnieje.<br>");
                 else if(!password_verify($password, $user['password']))
@@ -85,11 +88,22 @@ function login(&$model)
         {
             $user = get_user_by_ID($_SESSION['id']);
 
+            if($user === null)
+            {
+                session_destroy();
+                session_unset();
+                $model['feedback'] = "<p>Błąd wczytywania użytkownika. Wylogowano.</p>";
+                hide_images();
+                return 'login_view';
+            }
+
             $path= 'static/ProfilesFoto/' . $user['photo'];
+
             if(is_file($path))
                 $model['profile_photo'] = $path;
-            $model['login'] = $user['login'];
-            $model['email'] = $user['email'];
+
+            $model['login'] = ($user['login'] ?? "");
+            $model['email'] = ($user['email'] ?? "");
 
             if(isset($_GET['logout']))
             {
@@ -126,7 +140,7 @@ function gallery(&$model)
     if($_SERVER['REQUEST_METHOD'] === 'POST')
     {
 
-        // //pobierz wyświetlane zdjecia
+        //pobierz wyświetlane zdjecia
         $images = array();
         $images = load_images("static/miniatures/", $images, $model['errors']);
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
@@ -147,7 +161,7 @@ function gallery(&$model)
     //pobiera zdjecia z serwera
     $model['miniatures'] = load_images("static/miniatures/", $model['miniatures'], $model['errors']);
     
-    // sprawdzeni czy są jakieś miniatury
+    // sprawdzanie czy są jakieś miniatury
     if(count($model['miniatures']) === 0)
     {
         array_push($model['errors'], "Brak miniatur.");
@@ -155,17 +169,18 @@ function gallery(&$model)
     }
     else
     {
-        $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-
         //pobranie zdjęć z serwera i sprawdzenie uprawnień
+        $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
         $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
+
+        // zapisanie ilości dostępnych miniatur, aby wyświetlac pagging
         $model['miniatures_count'] = count($model['miniatures']);
     }
 
     if($_SERVER['REQUEST_METHOD'] === 'GET')
     {
         if(isset($_GET['next']) && $_GET['next'] === ">" && ($model['strona']-1)*$model['rozmiar'] < (count($model['miniatures'])-$model['rozmiar']))
-            $model['strona'] +=1;
+            $model['strona'] += 1;
         elseif(isset($_GET['next']) && $_GET['next'] === "<" && $model['strona'] > 1)
             $model['strona'] = ($model['strona']>0) ? $model['strona'] -1 : 0;
     }
@@ -173,7 +188,7 @@ function gallery(&$model)
 
     setcookie('strona', $model['strona'], time() +3600,'/');
 
-    // pobranie zdjęć do wyświetlenia na stronie
+    // pobranie zdjęć do wyświetlenia w galerii na konkretnej stronie i rozmiarze
     $model['miniatures'] = get_images_for_gallery($model['miniatures'], $model['strona'], $model['rozmiar']);
 
     return 'gallery_view';
@@ -196,6 +211,7 @@ function upload(&$model)
         $model['errors'] = array();
         $model['feedback'] = array();
 
+        // szukanie znaków białych (img src nie działa jesli plik ma spacje w nazwie)
         if(preg_match('/\s/', $title) || preg_match('/\s/', $author))
         {
             array_push($model['errors'], "Tytuł i autor nie mogą zawierać znaków białych.");

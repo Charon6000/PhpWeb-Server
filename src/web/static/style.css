@@ -68,3 +68,8 @@ a{
     padding: 0;
     display: flow-root;
 }
+
+.cosiek:hover{
+    background-color: blueviolet;
+    color: black;
+}
