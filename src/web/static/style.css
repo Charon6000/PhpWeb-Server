@@ -36,3 +36,35 @@ body {
 img{
     height: 200px;
 }
+
+.nav-list{
+    display: inline-flex;
+    list-style: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-item{
+    margin: 10px 8% 10px 8%;
+    padding: 0;
+}
+
+.nav-link{
+    padding: 0;
+    text-decoration: none;
+    color: white;
+    font-size: larger;
+}
+
+a{
+    color: white;
+    text-decoration: none;
+}
+
+.liczba
+{
+    margin: 0;
+    padding: 0;
+    display: flow-root;
+}

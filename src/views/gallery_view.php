@@ -24,6 +24,7 @@
         <br/>
 
         <ul class="pagination">
+            <li><a href="?next=<">Previous</a></li>
             <?php
                 $max_pages = get_max_pages($model['miniatures_count'], $model['rozmiar']);
                 for( $i = 1; $i <= $max_pages; $i++)
@@ -34,9 +35,6 @@
                         echo "<li><a href='?strona=$i'>$i</a></li>";
                 }
             ?>
-        </ul>
-        <ul class="pager">
-            <li><a href="?next=<">Previous</a></li>
             <li><a href="?next=>">Next</a></li>
         </ul>
     </form>

@@ -28,5 +28,6 @@ function build_response($view, $model)
 function render($view_name, $model)
 {
     extract($model);
+    include 'components/nav_bar_component.php';
     include 'views/' . $view_name . '.php';
 }
