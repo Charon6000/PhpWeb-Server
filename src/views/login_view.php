@@ -25,6 +25,8 @@
             <input class="btn btn-primary klikacz" type="submit" value="Zatwierdź"/>
         </div>
     </form>
+    <a href="/register" style="color:blue; text-decoration: underline;">Nie mam jeszcze konta</a>
+
     <?php
         if(isset($model['feedback']))
             echo $model['feedback'];

@@ -55,9 +55,6 @@ img{
     text-decoration: none;
     color: white;
     font-size: larger;
-}
-
-a{
     color: white;
     text-decoration: none;
 }
@@ -67,9 +64,4 @@ a{
     margin: 0;
     padding: 0;
     display: flow-root;
-}
-
-.cosiek:hover{
-    background-color: blueviolet;
-    color: black;
 }

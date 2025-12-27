@@ -159,7 +159,7 @@ function gallery(&$model)
         $images = array();
         $images = load_images("static/miniatures/", $images, $model['errors']);
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $images = get_images_from_db($images, $id, false);
+        $images = get_images_from_db($images, $id);
 
         //ukryj wyświetlane zdjecia
         hide_images(get_images_for_gallery($images, $model['strona'], $model['rozmiar']));

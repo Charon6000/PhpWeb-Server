@@ -148,9 +148,9 @@ function get_images_from_db($miniatures, $id, $change = true)
 
             // jeżeli można, to zmieniamy zdjęcie na poprawione do bazy i zmieniamy nazwę
             if($change)
-            {
+            {            
                 replace_image_in_db($image);
-            
+
                 // Kiedy to nie właściciel zdjecia
                 if(!$image['is_public'] && $id !== null && strcmp($image['author'], get_user_login_by_ID($id)) !== 0)
                 {
@@ -220,7 +220,6 @@ function get_image_from_db($name)
 {
     $db = get_db();
     $image = $db->images->findOne(['filename' => $name]);
-
     return $image;
 }
 
@@ -343,9 +342,8 @@ function hide_images($images = null)
         // ustaw showed na off i count na 1 dla każdego zdjęcia
         foreach($images as $image)
         {
-            $image['showed'] = 'off';
-            $image['count'] = 1;
-            replace_image_in_db($image);
+            set_image($image['_id'], 'off');
+            set_image_count($image['_id'], 1);
         }
     }
     else

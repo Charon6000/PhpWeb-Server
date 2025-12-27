@@ -41,6 +41,7 @@
         </div>
         <input class="btn btn-success" type="submit" value="Zatwierdź"/>
     </form>
+    <a href="/login" style="color:blue; text-decoration: underline;">Mam już konto</a>
 
     <?php
     if(isset($model['errors']) && count($model['errors']) > 0)
