@@ -126,6 +126,7 @@ function login(&$model)
 
                 //czyścimy koszyk
                 hide_images();
+                reset_counts();
                 return 'login_view';
             }
             return 'logged_view';

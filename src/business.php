@@ -371,7 +371,6 @@ function hide_images($images = null)
         foreach($images as $image)
         {
             set_image($image['_id'], 'off');
-            set_image_count($image['_id'], 1);
         }
     }
     else
@@ -436,4 +435,11 @@ function delete_images()
     $db = get_db();
     foreach($db->images->find([]) as $item)
         $db->images->deleteOne(['_id'=>$item['_id']]);
+}
+
+function reset_counts()
+{
+    $db = get_db();
+    // ustaw count na 1 dla każdego zdjęcia
+    $db->images->updateMany([], ['$set' => ['count'=>1]]);
 }
