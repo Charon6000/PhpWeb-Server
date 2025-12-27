@@ -166,6 +166,9 @@ function get_images_from_db($miniatures, $id, $change = true)
                 {
                     continue; 
                 }
+                else if(preg_match('/\s/', $image['title']) || preg_match('/\s/', $image['author']))
+                    continue;
+
             }
             array_push($images_list, $image);
         }
@@ -179,6 +182,7 @@ function get_images_for_gallery($miniatures, $page, $size)
     $images_list = array();
     for($i = ($page-1)*$size; $i < count($miniatures) && $i < $page * $size; $i++)
     {
+        // sprawdzenie czy nie ma znaków białych
         array_push($images_list, $miniatures[$i]);
     }
 
@@ -219,8 +223,10 @@ function get_db()
 function get_image_from_db($name)
 {
     $db = get_db();
-    $image = $db->images->findOne(['filename' => $name]);
-    return $image;
+    
+    if($image = $db->images->findOne(['filename' => $name]))
+        return $image;
+    return null;
 }
 
 //podmień bazy danych na te podane o tym samym id
