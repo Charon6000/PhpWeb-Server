@@ -124,6 +124,7 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
+//sprawdza czy zdjęcie istnieje na serwerze - przydatne gdy początkowo ściągamy z bazy (searching)
 function image_on_server($dir, $miniature)
 {
     // sprawdzam czy folder istnieje
@@ -132,7 +133,7 @@ function image_on_server($dir, $miniature)
         // otwieram folder
         if($dh = opendir($dir))
         {
-            // dodaje pliki do tablicy jesli to możliwe
+            // sprawdzam czy plik istnieje w folderze
             while (($file = readdir($dh)) != false)
             {
                 if(is_file($dir . $miniature))
