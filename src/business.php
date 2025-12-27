@@ -4,16 +4,18 @@ function upload_photo($file, $folderName, $file_name=null)
 {    
     // ustaw ścieżkę do zapisania pliku
     if($file_name === null) // usuwa znaki białe
-        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
+        $upload_dir = __DIR__ .'/web/' . $folderName . '/' . trim(basename($file['name']));
     else
-        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
+        $upload_dir = __DIR__ .'/web/' . $folderName . '/' . $file_name;
+
+    echo $upload_dir;
 
     // przenieś zdjęcie do serwera
     $tmp_path = $file['tmp_name'];
     if(move_uploaded_file($tmp_path, $upload_dir))
         return "Upload przebiegł pomyślnie!<br>";
     else
-        return "Nie udało się zapisać pliku!<br>";
+        return "Nie udało się zapisać pliku!<br>" . $upload_dir;
 }
 
 //przesłanie miniaturki do bazy danych
@@ -22,13 +24,13 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
     //jeśli nie podano ścieżki źródłowej to pobierz z folderu images
     if($file_name === null)
     {
-        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
-        $source_path = '/var/www/dev/src/web/static/images/' . trim(basename($file['name']));
+        $upload_dir = __DIR__ .'/web/' . $folderName . '/' . trim(basename($file['name']));
+        $source_path = __DIR__ .'/web/static/images/' . trim(basename($file['name']));
     }
     else
     {
-        $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
-        $source_path = '/var/www/dev/src/web/static/images/' . $file_name;
+        $upload_dir = __DIR__ .'/web/' . $folderName . '/' . $file_name;
+        $source_path = __DIR__ .'/web/static/images/' . $file_name;
     }
     
     //jeśli nie ma pliku w images, czyli oryginał nie jest zapisany, to biorę z tmp_name
