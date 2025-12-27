@@ -20,7 +20,7 @@ function searching(&$model)
         {
             //pobiera zdjęcia z serwera
             $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-            $model['miniatures'] = get_images_from_server($miniatures, $id);
+            $model['miniatures'] = get_images_from_db($miniatures, $id);
 
             //jeśli podano rozmiar, ograniczomy liczbę wyświetlanych zdjęć
             if(isset($_GET['rozmiar']))
@@ -159,7 +159,7 @@ function gallery(&$model)
         $images = array();
         $images = load_images("static/miniatures/", $images, $model['errors']);
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $images = get_images_from_server($images, $id, false);
+        $images = get_images_from_db($images, $id, false);
 
         //ukryj wyświetlane zdjecia
         hide_images(get_images_for_gallery($images, $model['strona'], $model['rozmiar']));
@@ -186,7 +186,7 @@ function gallery(&$model)
     {
         //pobranie zdjęć z serwera i sprawdzenie uprawnień
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
+        $model['miniatures'] = get_images_from_db($model['miniatures'], $id);
 
         // zapisanie ilości dostępnych miniatur, aby wyświetlac pagging
         $model['miniatures_count'] = count($model['miniatures']);
@@ -321,7 +321,7 @@ function cart(&$model)
     {
         // pobranie wiadomości o zdjęciach z bazy danych
         $id = isset($_SESSION["id"]) ? $_SESSION["id"] : null;
-        $model['miniatures'] = get_images_from_server($model['miniatures'], $id);
+        $model['miniatures'] = get_images_from_db($model['miniatures'], $id);
     };
 
     $model['miniatures'] = get_images_for_cart($model['miniatures']);

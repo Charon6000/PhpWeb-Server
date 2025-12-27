@@ -1,11 +1,14 @@
 <?php
+// przesłanie zdjęcia do bazy danych
 function upload_photo($file, $folderName, $file_name=null)
 {    
-    if($file_name === null)
+    // ustaw ścieżkę do zapisania pliku
+    if($file_name === null) // usuwa znaki białe
         $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
     else
         $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . $file_name;
 
+    // przenieś zdjęcie do serwera
     $tmp_path = $file['tmp_name'];
     if(move_uploaded_file($tmp_path, $upload_dir))
         return "Upload przebiegł pomyślnie!<br>";
@@ -13,10 +16,10 @@ function upload_photo($file, $folderName, $file_name=null)
         return "Nie udało się zapisać pliku!<br>";
 }
 
+//przesłanie miniaturki do bazy danych
 function upload_photo_miniature($file, $folderName, $file_name = null)
 {
-    //jeśli nie podano ścieżki źródłowej to pobieram z folderu images
-
+    //jeśli nie podano ścieżki źródłowej to pobierz z folderu images
     if($file_name === null)
     {
         $upload_dir = '/var/www/dev/src/web/' . $folderName . '/' . trim(basename($file['name']));
@@ -38,9 +41,11 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
     //puste zdj które potem nadpiszę
     $thumb = imagecreatetruecolor(200, 125);
 
-    // //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)
+    //pobranie zdj do formatu zależnie od rozszerzenia (może i się da move_uploaded_file ale w dokumentacji php gd już było tak, więc zostaje)
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime_type = finfo_file($finfo, $source_path);
+
+    //nie użyłem check_format() bo zmieniam ścieżkę
+    $mime_type = finfo_file($finfo, $source_path); 
     switch ($mime_type) {
         case 'image/jpeg':
             $source = imagecreatefromjpeg($source_path);
@@ -62,12 +67,16 @@ function upload_photo_miniature($file, $folderName, $file_name = null)
         return false;
 }
 
+//sprawdzenie poprawności formatu zdjęcia (PNG/JPG)
 function check_format(&$errors, $file)
 {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $file_name = $file['tmp_name'];
+
+    // czy można odczytać plik 
     if(!empty($file_name) && isset($finfo))
     {
+        // sprawdzenie formatu pliku i zwrócenie informacji
         $mime_type = finfo_file($finfo, $file_name);
         if($mime_type === 'image/jpeg')
             return '.jpg';
@@ -81,20 +90,26 @@ function check_format(&$errors, $file)
     return null;
 }
 
+//sprawdzenie poprawności wielkości zdjęcia (1 MB)
 function check_image_size(&$errors, $file)
 {
+    // sprawdzam czy rozmier to więcej niż 1 MB i zwracam informację do errors
     if($file['size'] > 1000000)
         array_push($errors, 'Plik jest za duży, może mieć maksymalnie 1 MB.');
     elseif($file['size'] === 0)
         array_push($errors, 'Nie podano pliku');
 }
 
+//pobranie zdjęć z serwera
 function load_images($dir, $miniatures, &$errors)
 {
+    // sprawdzam czy folder istnieje
     if(is_dir($dir))
     {
+        // otwieram folder
         if($dh = opendir($dir))
         {
+            // dodaje pliki do tablicy jesli to możliwe
             while (($file = readdir($dh)) != false)
             {
                 if(is_file($dir . $file))
@@ -109,17 +124,19 @@ function load_images($dir, $miniatures, &$errors)
     return $miniatures;
 }
 
-function get_images_from_server($miniatures, $id, $change = true)
+// z podanych zdjęć znajdź te które są w bazie danych
+function get_images_from_db($miniatures, $id, $change = true)
 {
     $images_list = array();
 
+    // przechodzę przez kazde zdjęcie
     for($i = 0; $i<count($miniatures); $i++)
     {
         $image = get_image_from_db($miniatures[$i]);
 
         if($image !== null)
         {
-            //walidacja zdjecia
+            //walidacja zdjecia - baza danych była zmieniana w trakcie pisania strony
             if(!isset($image['is_public']))
                 $image['is_public'] = false;
 
@@ -129,6 +146,7 @@ function get_images_from_server($miniatures, $id, $change = true)
             if(!isset($image['count']))
                 $image['count'] = 1;
 
+            // jeżeli można, to zmieniamy zdjęcie na poprawione do bazy i zmieniamy nazwę
             if($change)
             {
                 replace_image_in_db($image);
@@ -155,6 +173,7 @@ function get_images_from_server($miniatures, $id, $change = true)
     return $images_list;
 }
 
+// z podanych zdjęć znajdź te które powinny być w galeri na podanej stronie
 function get_images_for_gallery($miniatures, $page, $size)
 {
     $images_list = array();
@@ -166,12 +185,14 @@ function get_images_for_gallery($miniatures, $page, $size)
     return $images_list;
 }
 
+// z podanych zdjęć znajdź te które powinny być w koszyku
 function get_images_for_cart($miniatures)
 {
     $images_list = array();
 
     foreach($miniatures as $image)
     {
+        // jeżeli zdjęcie zaznaczone, pokaż je
         if(isset($image['showed']) && $image['showed'] === 'on')
             array_push($images_list, $image);
     }
@@ -179,7 +200,7 @@ function get_images_for_cart($miniatures)
     return $images_list;
 }
 
-// pobierz bazę danych
+// pobierz bazę danych - prosto z prezentacji
 function get_db()
 {
     $mongo = new MongoDB\Client(
@@ -194,6 +215,7 @@ function get_db()
     return $db;
 }
 
+// za pomocą nazwy znajdź zdjęcie w bazie danych
 function get_image_from_db($name)
 {
     $db = get_db();
@@ -202,93 +224,123 @@ function get_image_from_db($name)
     return $image;
 }
 
+//podmień bazy danych na te podane o tym samym id
 function replace_image_in_db($image)
 {
     $db = get_db();
     $db->images->replaceOne(['_id'=>$image['_id']], $image);
 }
 
+// zwraca ilość arkuszy w koszyku
 function get_number_from_cart()
 {
     $db = get_db();
+
+    //pobierz zdjęcia w koszyku
     $cart_list = $db->images->find(['showed' => 'on']);
+    
     $counter = 0;
+
+    //uzyskaj sumę arkuszy dodając je ze zdjęć z koszyka
     foreach($cart_list as $item)
         $counter += $item['count'];
 
+    //zwróć licznik
     return $counter;
 
 }
 
+// zwraca bool, czy login nie jest zajęty
 function is_login_availabe($login)
 {
-    $db =get_db();
-    $user = $db->users->findOne(['login' => $login]);
+    $user = get_user_by_login($login);
+
+    // jesli nie ma użytkownika o danym loginie to login jest wolny
     if($user !== null)
         return false;
     return true;
 }
 
+// zwróc login użytkownika o danym id
 function get_user_login_by_ID($id)
 {
     $db = get_db();
+
+    //znajdź użytkownika o id
     $user = $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
 
+    //jeśli istnieje zwróć jego login
     if($user !== null)
         return $user['login'];
 
     return "";
 }
 
+// zwróć wyniki wyszukiwania zdjęć
 function get_gallery_search(&$errors, $searchValue)
 {
     $miniatures = array();
+
     $db = get_db();
+
+    //za pomoca regexów znajdź tytuł podobny do wyszukiwania
     $query = ['title'=> ['$regex' => $searchValue, '$options' => 'i']];
     $images = $db->images->find($query);
 
+    // jeśli nie ma wyników zwróć error
     if($images === null)
     {
         array_push($errors, "Brak wyników wyszukiwania");
         return $miniatures;
     }
     
+    //nazwy wyników dodaj do tablicy
     foreach($images as $image)
-        $miniatures[] = $image['filename'];
+        array_push($miniatures, $image['filename']);
 
     return $miniatures;
 }
 
+// dodaj użytkownika do bazy danych
 function add_user_to_db($email, $login, $password, $extension)
 {
     $db =get_db();
+
+    //zaszyfruj hasło
     $password = password_hash($password, PASSWORD_DEFAULT);
 
-        $user = [
-            'email' => $email,
-            'login' => $login,
-            'password' => $password,
-            'photo' => $login . $extension
-        ];
+    //ustaw wartości użytkownika
+    $user = [
+        'email' => $email,
+        'login' => $login,
+        'password' => $password,
+        'photo' => $login . $extension
+    ];
+
+    // dodaj użytkownika do bazy danych
     return $db->users->insertOne($user);
 }
 
+// zwróć użytkownika o podanym loginie
 function get_user_by_login($login)
 {
     $db =get_db();
     return $db->users->findOne(['login' => $login]);
 }
 
+// zwróć użytkownika o podanym id
 function get_user_by_ID($id)
 {
     $db =get_db();
     return $db->users->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
 }
 
+// wyrzuć z kosza podane lub wszystkie zdjęcia
 function hide_images($images = null)
 {
     if($images !== null)
     {
+        // ustaw showed na off i count na 1 dla każdego zdjęcia
         foreach($images as $image)
         {
             $image['showed'] = 'off';
@@ -299,19 +351,25 @@ function hide_images($images = null)
     else
     {
         $db = get_db();
+        // ustaw showed na off dla każdego zdjęcia
         $db->images->updateMany([], ['$set' => ['showed'=>'off']]);
     }
 }
 
+// wyrzuć/dodaj (value on/off) zdjęcie do koszyka
 function set_image($id, $value = 'on')
 {
     $db = get_db();
+    // ustaw wartość showed na off dla każdego zdjęcia w bazie
     $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['showed' => $value]]);
 }
 
+// dodaj zdjęcie do bazy danych
 function add_image_to_db($title, $author, $file_name, $is_public)
 {
     $db =get_db();
+
+    // ustaw wartości zdjęcia
     $image = [
         'title' => $title,
         'author' => $author,
@@ -320,15 +378,19 @@ function add_image_to_db($title, $author, $file_name, $is_public)
         'count' => 1,
         'is_public' => $is_public
     ];
+
+    //dodaj zdjęcie o wartościach
     return $db->images->insertOne($image);
 }
 
+// ustaw ilośc arkuszy zdjęcia w koszyku na podaną wartość
 function set_image_count($id, $value)
 {
     $db = get_db();
     $db->images->updateOne(['_id' => new MongoDB\BSON\ObjectId($id)], ['$set' => ['count' => $value]]);
 }
 
+// podaj maksymalną ilość stron (dla galerii zdjęć)
 function get_max_pages($images_count, $size)
 {
     return ceil($images_count / $size);
