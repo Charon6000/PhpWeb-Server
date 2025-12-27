@@ -21,7 +21,7 @@
                     document.getElementById("searchResults").innerHTML = this.responseText;
                 }
                 // wyślij zapytanie z wartością rozmiaru wyniku i wyszukiwania
-                xhttp.open("GET", "/searching&searchValue=" + searchValue + "&rozmiar=5");
+                xhttp.open("GET", "/searching&searchValue=" + searchValue + "&rozmiar=3");
                 xhttp.send();
             }
         }

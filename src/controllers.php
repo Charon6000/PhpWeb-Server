@@ -138,7 +138,7 @@ function login(&$model)
 function gallery(&$model)
 {
     //rozmiar galerii
-    $model['rozmiar'] = 5;
+    $model['rozmiar'] = 3;
 
     //pobranie strony galerii
     if(isset($_GET['strona']))
@@ -385,8 +385,8 @@ function register(&$model)
             //sprawdzenie czy miniatura została zapisana
             if(count($model['errors']) === 0 && upload_photo_miniature($photo, 'static/ProfilesFoto', $login . $extension))
             {
-                array_push($model['feedback'], "Upload miniatury przebiegł pomyślnie!<br>");
-                return 'redirect:login';
+                $model['feedback'][] = "Zostałeś zarejestrowany, teraz się zaloguj!<br>";
+                return 'register_view';
             }
             else
                 array_push($model['errors'], "Nie udało się zapisać miniatury!<br>");

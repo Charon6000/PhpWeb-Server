@@ -2,8 +2,8 @@
     <ul class="nav-list" for="burger">
         <li class="nav-item"><a class="nav-link" href="/gallery">Galeria</a></li>
         <li class="nav-item"><a class="nav-link" href="/login"><?= isset($_SESSION['id']) ?  "Profil" : "Logowanie" ?></a></li>
-        <li class="nav-item"><a class="nav-link" href="/upload">Prześlij zjęcie</a></li>
-        <li class="nav-item"><a class="nav-link" href="/search">Znajdź zjęcie</a></li>
+        <li class="nav-item"><a class="nav-link" href="/upload">Prześlij zdjęcie</a></li>
+        <li class="nav-item"><a class="nav-link" href="/search">Znajdź zdjęcie</a></li>
         <li class="nav-item">
             <a class="nav-link" href="/cart">
                 <div class="liczba translate-middle badge"><?= get_number_from_cart() ?></div>
