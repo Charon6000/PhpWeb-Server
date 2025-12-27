@@ -19,13 +19,13 @@
             if(isset($model['feedback']) && count($model['feedback']) > 0)
                 echo implode("<br>",$model['feedback']);
         ?>
-        
+        <br/>
         <input class="btn btn-primary" type="submit" value="Zatwierdź zmiany"/>
         <br/>
         <ul class="pagination">
             <li><a href="?next=<">Previous</a></li>
             <?php
-                $max_pages = get_max_pages($model['miniatures_count'], $model['rozmiar']);
+                $max_pages = get_max_pages(($model['miniatures_count']??0), $model['rozmiar']);
                 for( $i = 1; $i <= $max_pages; $i++)
                 {
                     if($i === $model['strona'])

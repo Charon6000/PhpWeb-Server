@@ -26,6 +26,7 @@
         </div>
     </form>
     <a href="/register" style="color:blue; text-decoration: underline;">Nie mam jeszcze konta</a>
+    <br/>
 
     <?php
         if(isset($model['feedback']))

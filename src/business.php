@@ -421,3 +421,19 @@ function get_max_pages($images_count, $size)
 {
     return ceil($images_count / $size);
 }
+
+// usuwa wszystkich użytkowników z bazy danych
+function delete_users()
+{
+    $db = get_db();
+    foreach($db->users->find([]) as $item)
+        $db->users->deleteOne(['_id'=>$item['_id']]);
+}
+
+// usuwa wszystkie zdjęcia z bazy danych
+function delete_images()
+{
+    $db = get_db();
+    foreach($db->images->find([]) as $item)
+        $db->images->deleteOne(['_id'=>$item['_id']]);
+}
